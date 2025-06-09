@@ -1,0 +1,68 @@
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import "./Login.css";
+
+function Login() {
+  const [itsNumber, setItsNumber] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
+  const apiUrl = process.env.REACT_APP_API_BASE_URL;
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+  
+    const sanitizedITS = itsNumber.trim();
+  
+    try {
+      const res = await fetch(`${apiUrl}/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ itsNumber: sanitizedITS }),
+      });
+  
+      const data = await res.json();
+  
+      if (data.success) {
+        localStorage.setItem("token", data.token);
+        navigate("/dashboard");
+      } else {
+        setError(data.message || "Login failed.");
+      }
+    } catch (err) {
+      console.error("Login error:", err);
+      setError("Login failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+  
+
+  return (
+    <div className="login-container">
+      <div className="login-box">
+        <h2>Mira Road Jamaat Relay Portal</h2>
+        <form onSubmit={handleSubmit}>
+          <input
+            type="text"
+            placeholder="Enter ITS Number"
+            value={itsNumber}
+            onChange={(e) => setItsNumber(e.target.value)}
+            required
+          />
+          <button type="submit" disabled={loading || !itsNumber.trim()}>
+            {loading ? "Logging in..." : "Login"}
+          </button>
+          {loading && <div className="spinner"></div>}
+          {error && <p className="error">{error}</p>}
+        </form>
+      </div>
+    </div>
+  );
+}
+
+export default Login;

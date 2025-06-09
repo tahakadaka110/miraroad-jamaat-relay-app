@@ -1,0 +1,48 @@
+/* Hide Mute / Unmute button */
+button[aria-label="Mute My Audio"],
+button[aria-label="Unmute My Audio"] {
+  display: none !important;
+}
+
+/* Hide Start / Stop Video button */
+button[aria-label="Video On"],
+button[aria-label="Video Off Meeting6"] {
+  display: none !important;
+}
+
+/* Hide Share Screen button */
+button[aria-label="Share Screen"] {
+  display: none !important;
+}
+
+/* Hide Closed Caption button */
+button[aria-label="Closed Caption"],
+button[aria-label="CC"] {
+  display: none !important;
+}
+
+/* Hide the “More” menu (… button) */
+button[aria-label="More"] {
+  display: none !important;
+}
+
+/* Hide Leave / End Meeting on the far right */
+button[aria-label="Leave Meeting"],
+button[aria-label="End Meeting for All"] {
+  display: none !important;
+}
+
+/* If there are any floating “You are sharing” banners */
+div[role="banner"] {
+  display: none !important;
+}
+
+button[aria-label="Participant Videos"] {
+  display: none !important;
+}
+
+/* Hide participant panel if it's rendered */
+.react-draggable[aria-label="Participant Videos"],
+.react-draggable[aria-label="Participants"] * {
+  display: none !important;
+}

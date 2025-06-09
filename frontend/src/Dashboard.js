@@ -1,0 +1,61 @@
+import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import ZoomComponent from "./ZoomComponent";
+import "./Dashboard.css";
+
+function Dashboard() {
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(true);
+  const apiUrl = process.env.REACT_APP_API_BASE_URL;
+
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      navigate("/");
+      return;
+    }
+
+    setLoading(false);
+  }, [navigate]);
+
+  const handleLogout = async () => {
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      navigate("/");
+      return;
+    }
+
+    try {
+
+      const res = await fetch(`${apiUrl}/logout`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      // Clear token and navigate to login
+      localStorage.removeItem("token");
+      navigate("/");
+    } catch (error) {
+      console.error("Logout failed:", error);
+      alert("Logout failed. Try again.");
+    }
+  };
+
+  if (loading) return <p className="loading">Loading...</p>;
+
+  return (
+    <div className="dashboard-container">
+      <h2>Welcome to Mira Road Jamaat Relay Portal Dashboard</h2>
+      <ZoomComponent />
+      <button className="logout-btn" onClick={handleLogout}>
+        Logout
+      </button>
+    </div>
+  );
+}
+
+export default Dashboard;

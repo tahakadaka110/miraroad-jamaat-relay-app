@@ -1,0 +1,173 @@
+/* Reset */
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #fff6e9;
+  color: #333;
+  box-sizing: border-box;
+}
+
+/* Container */
+.dashboard-container {
+  min-height: 100vh;
+  max-width: 100vw;
+  padding: 40px 30px;
+  background-color: #fff6e9;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 30px
+}
+
+.dashboard-video {
+  width: 70vw;
+  /* 70% of viewport width */
+  height: 70vh;
+  /* 70% of viewport height */
+  max-width: 100%;
+  /* Ensure it never overflows container */
+  max-height: 100vh;
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+}
+
+@media (max-width: 600px) {
+  .dashboard-video {
+    width: 90vw;
+    /* More width on mobile */
+    height: 50vh;
+    /* Less height for better fit */
+  }
+}
+
+
+/* Heading */
+.dashboard-container h2 {
+  color: #f27c1c;
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  user-select: none;
+}
+
+/* Video wrapper for aspect ratio */
+.video-wrapper {
+  width: 70vw;
+  max-width: 900px;
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.15);
+  transition: box-shadow 0.3s ease;
+}
+
+.video-wrapper:hover {
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+
+.video-wrapper iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+
+/* Logout button */
+.logout-btn {
+  background-color: #e53935;
+  color: white;
+  padding: 14px 28px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: 0 6px 15px rgba(229, 57, 53, 0.6);
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+  user-select: none;
+  min-width: 140px;
+}
+
+.logout-btn:hover {
+  background-color: #c62828;
+  box-shadow: 0 8px 22px rgba(198, 40, 40, 0.8);
+}
+
+/* Loading text */
+.loading {
+  text-align: center;
+  margin-top: 100px;
+  color: #f27c1c;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .dashboard-container {
+    padding: 30px 20px;
+  }
+
+  .video-wrapper {
+    width: 90vw;
+  }
+
+  .dashboard-container h2 {
+    font-size: 1.7rem;
+  }
+
+  .logout-btn {
+    padding: 12px 24px;
+    font-size: 1rem;
+    min-width: 120px;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-container {
+    padding: 20px 15px;
+    gap: 20px;
+  }
+
+  .video-wrapper {
+    width: 100vw;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .dashboard-container h2 {
+    font-size: 1.5rem;
+  }
+
+  .logout-btn {
+    width: 100%;
+    padding: 14px 0;
+    font-size: 1.1rem;
+    border-radius: 0;
+  }
+
+  /* Zoom Meeting Styles */
+  #zmmtg-root {
+    width: 100% !important;
+    height: 100% !important;
+    position: relative !important;
+  }
+
+  .zm-modal {
+    z-index: 9999 !important;
+  }
+
+  /* Ensure the video container takes full space */
+  .zm-video-container {
+    width: 100% !important;
+    height: 100% !important;
+  }
+}
