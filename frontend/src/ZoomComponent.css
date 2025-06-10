@@ -1,48 +1,408 @@
-/* Hide Mute / Unmute button */
-button[aria-label="Mute My Audio"],
-button[aria-label="Unmute My Audio"] {
+/* Main App Layout */
+.app-container {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #f5f1e8;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Header Styles */
+.app-header {
+  background: #f5f1e8;
+  padding: 1rem 2rem;
+  border-bottom: 1px solid #ddd;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+}
+
+.app-header h1 {
+  margin: 0;
+  color: #8B4513;
+  font-size: 1.5rem;
+  font-weight: 600;
+  text-align: center;
+  letter-spacing: 0.5px;
+}
+
+/* Main Content Area */
+.main-content {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 100px 2rem 80px; /* Top padding for header, bottom for footer */
+  min-height: 0; /* Important for flexbox */
+}
+
+/* Zoom Container */
+.zoom-container {
+  width: 100%;
+  max-width: 1200px;
+  height: 100%;
+  max-height: 700px;
+  min-height: 400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  position: relative;
+  aspect-ratio: 16/9;
+}
+
+.zoom-meeting-element {
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Zoom SDK Container Styling */
+#meetingSDKElement {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Force Zoom component to fill container */
+#meetingSDKElement > div {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Ensure the Zoom video component fills the available space */
+#meetingSDKElement .zm-mtg-video-container {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Main video wrapper */
+#meetingSDKElement .zm-mtg-video-wrap {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Video element styling */
+#meetingSDKElement video,
+#meetingSDKElement canvas {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+/* Zoom video container */
+.zoom-meeting-element .ReactDraggable {
+  position: relative !important;
+  transform: none !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Main video area */
+.zoom-meeting-element [data-module-id="main-video"] {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Self video styling - make it smaller and positioned */
+#meetingSDKElement .zm-mtg-video-self {
+  position: absolute !important;
+  top: 20px !important;
+  right: 20px !important;
+  width: 200px !important;
+  height: 150px !important;
+  z-index: 10 !important;
+  border-radius: 8px !important;
+  border: 2px solid #fff !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* Footer Styles */
+.app-footer {
+  background: #f5f1e8;
+  padding: 1rem 2rem;
+  border-top: 1px solid #ddd;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+}
+
+/* Logout Button */
+.logout-button {
+  background: #CD853F;
+  color: white;
+  border: none;
+  padding: 0.75rem 2rem;
+  border-radius: 25px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.logout-button:hover {
+  background: #8B4513;
+  transform: translateY(-1px);
+}
+
+.logout-button:active {
+  transform: translateY(0);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .app-header h1 {
+    font-size: 1.2rem;
+  }
+  
+  .main-content {
+    padding: 80px 1rem 80px;
+  }
+  
+  .zoom-container {
+    max-height: none;
+    min-height: 300px;
+    height: auto;
+    aspect-ratio: 16/9;
+  }
+  
+  .logout-button {
+    padding: 0.6rem 1.5rem;
+    font-size: 0.9rem;
+  }
+
+  /* Adjust self video for mobile */
+  #meetingSDKElement .zm-mtg-video-self {
+    width: 120px !important;
+    height: 90px !important;
+    top: 10px !important;
+    right: 10px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-header {
+    padding: 0.75rem 1rem;
+  }
+  
+  .app-header h1 {
+    font-size: 1rem;
+    line-height: 1.2;
+  }
+  
+  .main-content {
+    padding: 70px 0.5rem 70px;
+  }
+  
+  .zoom-container {
+    border-radius: 8px;
+    min-height: 250px;
+    aspect-ratio: 16/9;
+  }
+
+  /* Adjust self video for small mobile */
+  #meetingSDKElement .zm-mtg-video-self {
+    width: 80px !important;
+    height: 60px !important;
+    top: 5px !important;
+    right: 5px !important;
+  }
+}
+
+/* Loading and Error States */
+.loading-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.9);
+  z-index: 100;
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #CD853F;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 1rem;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading-overlay p {
+  color: #8B4513;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.error-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.95);
+  z-index: 100;
+}
+
+.error-message {
+  text-align: center;
+  padding: 2rem;
+  max-width: 400px;
+}
+
+.error-message h3 {
+  color: #d32f2f;
+  margin-bottom: 1rem;
+  font-size: 1.2rem;
+}
+
+.error-message p {
+  color: #666;
+  margin-bottom: 1.5rem;
+  line-height: 1.4;
+}
+
+.retry-button {
+  background: #CD853F;
+  color: white;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.retry-button:hover {
+  background: #8B4513;
+  transform: translateY(-1px);
+}
+
+/* Add these styles to your ZoomComponent.css to hide various Zoom UI elements */
+
+/* Hide the main toolbar */
+#meetingSDKElement .zm-mtg-bar,
+#meetingSDKElement .zm-mtg-bottom-bar,
+#meetingSDKElement .zm-mtg-toolbar {
   display: none !important;
 }
 
-/* Hide Start / Stop Video button */
-button[aria-label="Video On"],
-button[aria-label="Video Off Meeting6"] {
+/* Hide top control bar */
+#meetingSDKElement .zm-mtg-top-bar,
+#meetingSDKElement .zm-mtg-control-bar {
   display: none !important;
 }
 
-/* Hide Share Screen button */
-button[aria-label="Share Screen"] {
+/* Hide participant list button and panel */
+#meetingSDKElement .zm-mtg-participants-button,
+#meetingSDKElement .zm-mtg-participants-panel {
   display: none !important;
 }
 
-/* Hide Closed Caption button */
-button[aria-label="Closed Caption"],
-button[aria-label="CC"] {
+/* Hide chat button and panel */
+#meetingSDKElement .zm-mtg-chat-button,
+#meetingSDKElement .zm-mtg-chat-panel {
   display: none !important;
 }
 
-/* Hide the “More” menu (… button) */
-button[aria-label="More"] {
+/* Hide share screen controls */
+#meetingSDKElement .zm-mtg-share-button,
+#meetingSDKElement .zm-mtg-share-panel {
   display: none !important;
 }
 
-/* Hide Leave / End Meeting on the far right */
-button[aria-label="Leave Meeting"],
-button[aria-label="End Meeting for All"] {
+/* Hide reactions/emoji buttons */
+#meetingSDKElement .zm-mtg-reactions-button,
+#meetingSDKElement .zm-mtg-emoji-button {
   display: none !important;
 }
 
-/* If there are any floating “You are sharing” banners */
-div[role="banner"] {
+/* Hide settings/more options */
+#meetingSDKElement .zm-mtg-more-button,
+#meetingSDKElement .zm-mtg-settings-button {
   display: none !important;
 }
 
-button[aria-label="Participant Videos"] {
+/* Hide recording indicators */
+#meetingSDKElement .zm-mtg-recording-indicator,
+#meetingSDKElement .zm-mtg-rec-indicator {
   display: none !important;
 }
 
-/* Hide participant panel if it's rendered */
-.react-draggable[aria-label="Participant Videos"],
-.react-draggable[aria-label="Participants"] * {
+/* Hide audio/video control buttons if needed */
+#meetingSDKElement .zm-mtg-audio-button,
+#meetingSDKElement .zm-mtg-video-button {
+  display: none !important;
+}
+
+/* Hide leave/end meeting button - be careful with this one */
+#meetingSDKElement .zm-mtg-leave-button,
+#meetingSDKElement .zm-mtg-end-button {
+  display: none !important;
+}
+
+/* Hide any floating controls */
+#meetingSDKElement .zm-mtg-floating-toolbar {
+  display: none !important;
+}
+
+/* Clean up the video container to remove any borders or controls */
+#meetingSDKElement .zm-mtg-video-container {
+  border: none !important;
+  background: transparent !important;
+}
+
+/* Hide watermark or branding if present */
+#meetingSDKElement .zm-mtg-watermark,
+#meetingSDKElement .zm-branding {
+  display: none !important;
+}
+
+/* Hides the entire top toolbar */
+.zoom-MuiToolbar-root.zoommtg-drag-video {
+  display: none !important;
+}
+
+/* Hides the view mode tab buttons like "Gallery", "Minimized" */
+.zoom-MuiTabs-root,
+.zoom-MuiTabs-scroller,
+.zoom-MuiTabs-flexContainer {
+  display: none !important;
+}
+
+/* Optional: Hides any additional header icons inside the top bar */
+.zoom-MuiButtonBase-root[title="Meeting Information"],
+.zoom-MuiButtonBase-root[aria-label*="accessing your meeting content"] {
   display: none !important;
 }

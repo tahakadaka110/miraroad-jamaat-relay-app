@@ -50,7 +50,7 @@ body,
 
 /* Heading */
 .dashboard-container h2 {
-  color: #f27c1c;
+  color: #b28545;
   margin: 0;
   font-size: 2rem;
   font-weight: 700;
@@ -78,27 +78,6 @@ body,
   height: 100%;
   border: none;
   display: block;
-}
-
-/* Logout button */
-.logout-btn {
-  background-color: #e53935;
-  color: white;
-  padding: 14px 28px;
-  font-size: 1.1rem;
-  font-weight: 700;
-  border: none;
-  border-radius: 12px;
-  cursor: pointer;
-  box-shadow: 0 6px 15px rgba(229, 57, 53, 0.6);
-  transition: background-color 0.3s ease, box-shadow 0.3s ease;
-  user-select: none;
-  min-width: 140px;
-}
-
-.logout-btn:hover {
-  background-color: #c62828;
-  box-shadow: 0 8px 22px rgba(198, 40, 40, 0.8);
 }
 
 /* Loading text */
@@ -147,12 +126,6 @@ body,
     font-size: 1.5rem;
   }
 
-  .logout-btn {
-    width: 100%;
-    padding: 14px 0;
-    font-size: 1.1rem;
-    border-radius: 0;
-  }
 
   /* Zoom Meeting Styles */
   #zmmtg-root {
@@ -170,4 +143,71 @@ body,
     width: 100% !important;
     height: 100% !important;
   }
+}
+
+/* Mock Zoom Box to Simulate Screenshot */
+.mock-zoom-box {
+  background-color: #1c1c1c;
+  width: 500px;
+  height: 280px;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.zoom-meeting-id {
+  color: white;
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Mock Zoom Box */
+.mock-zoom-box {
+  background-color: rgba(0, 0, 0, 0.75);
+  width: 70vw;
+  max-width: 900px;
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25);
+  transition: box-shadow 0.3s ease;
+}
+
+.mock-zoom-box:hover {
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+
+.zoom-meeting-id {
+  color: #f27c1c;
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  user-select: none;
+}
+
+.logout-btn {
+  background-color: #b28545; /* warm orange to match header */
+  color: white;
+  padding: 14px 28px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: 0 6px 15px rgba(242, 124, 28, 0.4);
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+  user-select: none;
+  min-width: 140px;
+}
+
+.logout-btn:hover {
+  background-color: #b28545;
+  box-shadow: 0 8px 22px rgba(217, 106, 16, 0.6);
 }

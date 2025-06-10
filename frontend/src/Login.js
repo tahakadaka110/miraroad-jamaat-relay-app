@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Login.css";
@@ -13,9 +14,9 @@ function Login() {
     e.preventDefault();
     setLoading(true);
     setError("");
-  
+
     const sanitizedITS = itsNumber.trim();
-  
+
     try {
       const res = await fetch(`${apiUrl}/login`, {
         method: "POST",
@@ -24,9 +25,9 @@ function Login() {
         },
         body: JSON.stringify({ itsNumber: sanitizedITS }),
       });
-  
+
       const data = await res.json();
-  
+
       if (data.success) {
         localStorage.setItem("token", data.token);
         navigate("/dashboard");
@@ -40,12 +41,12 @@ function Login() {
       setLoading(false);
     }
   };
-  
 
   return (
     <div className="login-container">
       <div className="login-box">
-        <h2>Mira Road Jamaat Relay Portal</h2>
+        
+        <h3 className="login-title">Mira Road Jamaat Relay App ITS Login</h3>
         <form onSubmit={handleSubmit}>
           <input
             type="text"
@@ -54,9 +55,11 @@ function Login() {
             onChange={(e) => setItsNumber(e.target.value)}
             required
           />
-          <button type="submit" disabled={loading || !itsNumber.trim()}>
-            {loading ? "Logging in..." : "Login"}
-          </button>
+          <div className="button-group">
+            <button type="submit" className="btn-primary" disabled={loading || !itsNumber.trim()}>
+              {loading ? "Logging in..." : "Login Miqaat"}
+            </button>
+          </div>
           {loading && <div className="spinner"></div>}
           {error && <p className="error">{error}</p>}
         </form>

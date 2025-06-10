@@ -20,15 +20,13 @@ function Dashboard() {
 
   const handleLogout = async () => {
     const token = localStorage.getItem("token");
-
     if (!token) {
       navigate("/");
       return;
     }
 
     try {
-
-      const res = await fetch(`${apiUrl}/logout`, {
+      await fetch(`${apiUrl}/logout`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -36,7 +34,6 @@ function Dashboard() {
         },
       });
 
-      // Clear token and navigate to login
       localStorage.removeItem("token");
       navigate("/");
     } catch (error) {
@@ -48,14 +45,12 @@ function Dashboard() {
   if (loading) return <p className="loading">Loading...</p>;
 
   return (
-    <div className="dashboard-container">
-      <h2>Welcome to Mira Road Jamaat Relay Portal Dashboard</h2>
+    
+      
       <ZoomComponent />
-      <button className="logout-btn" onClick={handleLogout}>
-        Logout
-      </button>
-    </div>
+      
   );
 }
 
 export default Dashboard;
+
