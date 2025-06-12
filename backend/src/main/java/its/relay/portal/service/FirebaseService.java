@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
+import java.util.Date;
+
 
 @Service
 public class FirebaseService {
@@ -39,9 +41,45 @@ public class FirebaseService {
         }
     }
 
+    public boolean isUserActive(String itsNumber) {
+        try {
+            DocumentSnapshot document = firestore.collection(USERS_COLLECTION)
+                    .document(itsNumber)
+                    .get()
+                    .get();
+
+            return document.exists() && "Y".equals(document.getString("active"));
+        } catch (InterruptedException | ExecutionException e) {
+            logger.error("Error checking user activity status: {}", itsNumber, e);
+            return false;
+        }
+    }
+
+    public void updateUserActivity(String itsNumber, boolean active) {
+        try {
+            Map<String, Object> updates = Map.of(
+                    "active", active ? "Y" : "N",
+                    "lastActivity", new Date()
+            );
+
+            firestore.collection(USERS_COLLECTION)
+                    .document(itsNumber)
+                    .update(updates)
+                    .get();
+        } catch (InterruptedException | ExecutionException e) {
+            logger.error("Error updating activity status for: {}", itsNumber, e);
+        }
+    }
+
+
+
     public void saveSession(String itsNumber, String token) {
         try {
-            Map<String, Object> sessionData = Map.of("token", token);
+            Map<String, Object> sessionData = Map.of(
+                    "token", token,
+                    "active", "Y",
+                    "lastActivity", new Date()
+            );
 
             ApiFuture<WriteResult> future = firestore
                     .collection(USERS_COLLECTION)
@@ -59,7 +97,11 @@ public class FirebaseService {
 
     public void invalidateExistingSession(String itsNumber) {
         try {
-            Map<String, Object> updates = Map.of("token", "");
+            Map<String, Object> updates = Map.of(
+                    "token", "",
+                    "active", "N",
+                    "lastActivity", new Date()
+            );
 
             ApiFuture<WriteResult> future = firestore
                     .collection(USERS_COLLECTION)
@@ -86,7 +128,8 @@ public class FirebaseService {
 
             if (document.exists()) {
                 String storedToken = document.getString("token");
-                return token.equals(storedToken) && storedToken != null && !storedToken.isEmpty();
+                String activeStatus = document.getString("active");
+                return token.equals(storedToken) && "Y".equals(activeStatus) && storedToken != null && !storedToken.isEmpty();
             }
 
             return false;

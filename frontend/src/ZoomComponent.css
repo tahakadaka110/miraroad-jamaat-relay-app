@@ -43,8 +43,8 @@
   width: 100%;
   max-width: 1200px;
   height: 100%;
-  max-height: 700px;
-  min-height: 400px;
+  max-height: 900px;
+  min-height: 500px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -53,7 +53,7 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   overflow: hidden;
   position: relative;
-  aspect-ratio: 16/9;
+  aspect-ratio: auto;
 }
 
 .zoom-meeting-element {
@@ -71,12 +71,14 @@
   border-radius: 8px;
   overflow: hidden;
   position: relative;
+
 }
 
 /* Force Zoom component to fill container */
 #meetingSDKElement > div {
   width: 100% !important;
   height: 100% !important;
+  padding-top : 20px;
 }
 
 /* Ensure the Zoom video component fills the available space */
@@ -377,7 +379,22 @@
   display: none !important;
 }
 
-/* Clean up the video container to remove any borders or controls */
+.zoom-MuiButtonBase-root[title="Meeting Information"],
+.zoom-MuiButtonBase-root[aria-label*="accessing your meeting content"] {
+  display: none !important;
+}
+
+/* Hides the view mode tab buttons like "Gallery", "Minimized" */
+.zoom-MuiTabs-root,
+.zoom-MuiTabs-scroller,
+.zoom-MuiTabs-flexContainer {
+  display: none !important;
+}
+
+.zoom-MuiToolbar-root.zoommtg-drag-video {
+  display: none !important;
+}
+
 #meetingSDKElement .zm-mtg-video-container {
   border: none !important;
   background: transparent !important;
@@ -389,20 +406,66 @@
   display: none !important;
 }
 
-/* Hides the entire top toolbar */
-.zoom-MuiToolbar-root.zoommtg-drag-video {
+/* Target the main meeting controls toolbar */
+#meetingSDKElement [data-module-id="toolbar"],
+#meetingSDKElement [data-module-id="meeting-control-bar"],
+#meetingSDKElement .meeting-control-bar,
+#meetingSDKElement .toolbar-container {
   display: none !important;
 }
 
-/* Hides the view mode tab buttons like "Gallery", "Minimized" */
-.zoom-MuiTabs-root,
-.zoom-MuiTabs-scroller,
-.zoom-MuiTabs-flexContainer {
+/* Hide the entire bottom control panel */
+#meetingSDKElement .zm-mtg-webinar-footer,
+#meetingSDKElement .webinar-footer,
+#meetingSDKElement .meeting-footer,
+#meetingSDKElement .footer-button-container {
   display: none !important;
 }
 
-/* Optional: Hides any additional header icons inside the top bar */
-.zoom-MuiButtonBase-root[title="Meeting Information"],
-.zoom-MuiButtonBase-root[aria-label*="accessing your meeting content"] {
+/* Target Material-UI based controls (newer SDK versions) */
+#meetingSDKElement .MuiToolbar-root,
+#meetingSDKElement .MuiButtonGroup-root,
+#meetingSDKElement [role="toolbar"] {
   display: none !important;
 }
+
+/* Hide specific button containers */
+#meetingSDKElement .toolbar-buttons,
+#meetingSDKElement .control-buttons,
+#meetingSDKElement .meeting-controls,
+#meetingSDKElement .bottom-toolbar {
+  display: none !important;
+}
+
+#meetingSDKElement button[title="Start Video"],
+#meetingSDKElement button[title="Stop Video"],
+#meetingSDKElement button[title="Participants"],
+#meetingSDKElement button[title="Share Screen"],
+#meetingSDKElement button[title="More"],
+#meetingSDKElement button[title="Audio Setting"],
+#meetingSDKElement button[title="Leave"],
+#meetingSDKElement button[title="Unmute"]{
+  display: none !important;
+  visibility: hidden !important;
+}
+
+#meetingSDKElement li[aria-label="50489370's Avatar"] {
+  display: none !important;
+}
+
+#ZOOM_WEB_SDK_SELF_VIDEO {
+  display: none !important;
+}
+
+.zoom-MuiPaper-root.zoom-MuiPaper-elevation.zoom-MuiPaper-rounded {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  z-index: 1000 !important;
+}
+
+
+
+
+

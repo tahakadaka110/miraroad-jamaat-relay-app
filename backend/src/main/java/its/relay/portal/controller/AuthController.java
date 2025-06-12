@@ -16,9 +16,10 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
+
 @RestController
 @RequestMapping("/api")
-@CrossOrigin(origins = "${cors.allowed.origins:http://localhost:3000}", allowCredentials = "true")
+@CrossOrigin(origins = "${cors.allowed.origins:https://localhost:3000}", allowCredentials = "true")
 public class AuthController {
 
     @Value("${jwt.secret.string}")
@@ -47,6 +48,12 @@ public class AuthController {
             return ResponseEntity.ok(Map.of("success", false, "message", "Invalid ITS Number"));
         }
 
+        if (firebaseService.isUserActive(itsNumber)) {
+            return ResponseEntity.ok(Map.of(
+                    "success", false,
+                    "message", "User already logged in from another session"
+            ));
+        }
         // Invalidate existing session before creating new one
         firebaseService.invalidateExistingSession(itsNumber);
 
@@ -68,6 +75,7 @@ public class AuthController {
 
     @PostMapping("/logout")
     public ResponseEntity<Map<String, Object>> logout(@RequestHeader("Authorization") String authHeader) throws Exception {
+        System.out.println("Inside Logout");
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             String token = authHeader.substring(7);
             try {
@@ -79,6 +87,7 @@ public class AuthController {
 
                 String itsNumber = claims.getSubject();
                 firebaseService.invalidateExistingSession(itsNumber);
+                firebaseService.updateUserActivity(itsNumber, false);
             } catch (Exception e) {
                 // Token already invalid, still return success
             }

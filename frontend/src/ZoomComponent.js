@@ -16,18 +16,9 @@ function ZoomComponent() {
   console.log("ZoomComponent render - isLoading:", isLoading);
   console.log("ZoomComponent render - error:", error);
 
-  const handleLogout = () => {
-    // Cleanup before logout
-    if (zoomClientRef.current && joinedRef.current) {
-      try {
-        zoomClientRef.current.leave();
-      } catch (err) {
-        console.log("Error leaving meeting:", err);
-      }
-    }
-    localStorage.removeItem("token");
-    window.location.href = "/login";
-  };
+
+
+
 
   // Function to update Zoom video dimensions
   const updateZoomDimensions = useCallback((width, height) => {
@@ -47,6 +38,31 @@ function ZoomComponent() {
       }
     }
   }, []);
+
+  const handleLogout = async () => {
+    try {
+      console.log("Inside logout");
+      if (zoomClientRef.current && joinedRef.current) {
+        await zoomClientRef.current.leave();
+      }
+
+      console.log("Sending logout request...");
+      const response = await fetch(`${apiUrl}/logout`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`
+        }
+      });
+      const data = await response.json();
+      console.log("Logout response:", data);
+
+    } catch (err) {
+      console.error("Logout error:", err);
+    } finally {
+      localStorage.removeItem("token");
+      window.location.href = "/login";
+    }
+  };
 
   // Handle window resize with debouncing
   useEffect(() => {
@@ -251,7 +267,7 @@ function ZoomComponent() {
               // Additional customization to hide more UI elements
               invite: [],
               audioOptions: {
-                mute: false,
+                mute: true,
                 unmute: false,
               },
               shareScreen: {
@@ -297,7 +313,13 @@ function ZoomComponent() {
           joinedRef.current = true;
           setIsLoading(false);
           console.log("Zoom meeting joined successfully");
-
+          client.on('audio-active-change', (payload) => {
+            if (payload.active) {
+              // User just connected audio, mute them immediately
+              client.audio.mute().catch(console.error);
+            }
+          });
+          //client.audio.mute();
           // Set initial dimensions after joining
           setTimeout(() => {
             if (isCancelled) return;
@@ -340,6 +362,10 @@ function ZoomComponent() {
         isProcessing = false;
       }
     };
+
+
+
+
 
     // Add a small delay to ensure DOM is ready and check environment
     const joinTimer = setTimeout(() => {
