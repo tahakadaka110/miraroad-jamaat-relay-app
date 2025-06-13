@@ -39,31 +39,6 @@ function ZoomComponent() {
     }
   }, []);
 
-  const handleLogout = async () => {
-    try {
-      console.log("Inside logout");
-      if (zoomClientRef.current && joinedRef.current) {
-        await zoomClientRef.current.leave();
-      }
-
-      console.log("Sending logout request...");
-      const response = await fetch(`${apiUrl}/logout`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`
-        }
-      });
-      const data = await response.json();
-      console.log("Logout response:", data);
-
-    } catch (err) {
-      console.error("Logout error:", err);
-    } finally {
-      localStorage.removeItem("token");
-      window.location.href = "/login";
-    }
-  };
-
   // Handle window resize with debouncing
   useEffect(() => {
     let resizeTimeout;
@@ -244,7 +219,7 @@ function ZoomComponent() {
           await client.init({
             zoomAppRoot: meetingSDKElement,
             language: "en-US",
-            patchJsMedia: true,
+            //patchJsMedia: true,
             leaveOnPageUnload: true,
             customize: {
               video: {
@@ -267,7 +242,7 @@ function ZoomComponent() {
               // Additional customization to hide more UI elements
               invite: [],
               audioOptions: {
-                mute: true,
+                mute: false,
                 unmute: false,
               },
               shareScreen: {
@@ -313,13 +288,7 @@ function ZoomComponent() {
           joinedRef.current = true;
           setIsLoading(false);
           console.log("Zoom meeting joined successfully");
-          client.on('audio-active-change', (payload) => {
-            if (payload.active) {
-              // User just connected audio, mute them immediately
-              client.audio.mute().catch(console.error);
-            }
-          });
-          //client.audio.mute();
+
           // Set initial dimensions after joining
           setTimeout(() => {
             if (isCancelled) return;
@@ -364,9 +333,6 @@ function ZoomComponent() {
     };
 
 
-
-
-
     // Add a small delay to ensure DOM is ready and check environment
     const joinTimer = setTimeout(() => {
       console.log("Timer triggered, checking conditions...");
@@ -392,11 +358,7 @@ function ZoomComponent() {
 
   return (
     <div className="app-container">
-      {/* Header */}
-      <header className="app-header">
-        <h1>Welcome to Mira Road Jamaat Relay Portal Dashboard</h1>
-      </header>
-
+     
       {/* Main Content */}
       <main className="main-content">
         <div className="zoom-container">
@@ -426,14 +388,12 @@ function ZoomComponent() {
             style={{ opacity: isLoading ? 0.3 : 1 }}
           ></div>
         </div>
+
+
+        
       </main>
 
-      {/* Footer with Logout */}
-      <footer className="app-footer">
-        <button className="logout-button" onClick={handleLogout}>
-          Logout
-        </button>
-      </footer>
+    
     </div>
   );
 }
