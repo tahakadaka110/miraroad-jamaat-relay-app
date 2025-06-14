@@ -45,12 +45,33 @@ function Dashboard() {
   if (loading) return <p className="loading">Loading...</p>;
 
   return (
-    
+    <div className="dashboard-container">
+      {/* Header */}
+      <header className="dashboard-header">
+        <div className="header-content">
+          <div className="logo-section">
+            
+            <h1 className="company-name">Mira Road Jamaat Relay Dashboard</h1>
+          </div>
+          <button className="logout-btn" onClick={handleLogout}>
+            Logout
+          </button>
+        </div>
+      </header>
+
+      {/* Main Content */}
       
-      <ZoomComponent />
+       
+          <ZoomComponent />
+        
       
+
+      {/* Footer */}
+      <footer className="dashboard-footer">
+        <p>© 2025 Mira Road Jamaat Relay. All rights reserved.</p>
+      </footer>
+    </div>
   );
 }
 
 export default Dashboard;
-
