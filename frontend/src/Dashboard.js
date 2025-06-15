@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import ZoomComponent from "./ZoomComponent";
 import "./Dashboard.css";
+import YouTubeLiveComponent from "./YoutubeComponent";
 
 function Dashboard() {
   const navigate = useNavigate();
@@ -62,7 +63,7 @@ function Dashboard() {
       {/* Main Content */}
       
        
-          <ZoomComponent />
+          <YouTubeLiveComponent />
         
       
 
