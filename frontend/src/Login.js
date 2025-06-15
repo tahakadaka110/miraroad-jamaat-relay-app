@@ -1,5 +1,4 @@
-
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Login.css";
 
@@ -9,6 +8,15 @@ function Login() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const apiUrl = process.env.REACT_APP_API_BASE_URL;
+
+  // Check if user is already authenticated on component mount
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (token) {
+      // User is already authenticated, redirect to dashboard
+      navigate("/dashboard", { replace: true });
+    }
+  }, [navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -45,7 +53,6 @@ function Login() {
   return (
     <div className="login-container">
       <div className="login-box">
-        
         <h3 className="login-title">Mira Road Jamaat Relay App ITS Login</h3>
         <form onSubmit={handleSubmit}>
           <input

@@ -16,9 +16,18 @@ function ZoomComponent() {
   console.log("ZoomComponent render - isLoading:", isLoading);
   console.log("ZoomComponent render - error:", error);
 
-
-
-
+  const handleLogout = () => {
+    // Cleanup before logout
+    if (zoomClientRef.current && joinedRef.current) {
+      try {
+        zoomClientRef.current.leave();
+      } catch (err) {
+        console.log("Error leaving meeting:", err);
+      }
+    }
+    localStorage.removeItem("token");
+    window.location.href = "/login";
+  };
 
   // Function to update Zoom video dimensions
   const updateZoomDimensions = useCallback((width, height) => {

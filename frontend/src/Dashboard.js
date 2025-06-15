@@ -15,30 +15,120 @@ function Dashboard() {
       navigate("/");
       return;
     }
-    setLoading(false);
-    // Disable right-click on the entire window
+
+    // Validate token with API
+    const validateToken = async () => {
+      try {
+        const response = await fetch(`${apiUrl}/validate`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          // Token is invalid, redirect to login
+          console.error("Token validation failed:", data.message);
+          localStorage.removeItem("token");
+          navigate("/");
+          return;
+        }
+
+        // Token is valid, proceed with loading
+        console.log("Token validation successful:", data.message);
+        setLoading(false);
+        
+      } catch (error) {
+        console.error("Token validation failed:", error);
+        // On validation error, redirect to login
+        localStorage.removeItem("token");
+        navigate("/");
+      }
+    };
+
+    validateToken();
+
+    // Enhanced right-click protection
     const disableContextMenu = (e) => {
       e.preventDefault();
+      e.stopPropagation();
+      return false;
     };
-    window.addEventListener("contextmenu", disableContextMenu);
 
-    // Disable common developer tools shortcuts
+    // Enhanced keyboard shortcuts protection
     const disableShortcuts = (e) => {
+      // F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+Shift+C, Ctrl+U, Ctrl+S, Ctrl+A, Ctrl+P
       if (
-          e.key === "F12" ||
-          (e.ctrlKey && e.shiftKey && ["I", "J", "C"].includes(e.key.toUpperCase())) ||
-          (e.ctrlKey && e.key.toLowerCase() === "u")
+        e.key === "F12" ||
+        (e.ctrlKey && e.shiftKey && ["I", "J", "C", "K"].includes(e.key.toUpperCase())) ||
+        (e.ctrlKey && ["U", "S", "A", "P", "F"].includes(e.key.toUpperCase())) ||
+        (e.altKey && ["F4", "Tab"].includes(e.key)) ||
+        e.key === "F5" ||
+        (e.ctrlKey && e.key === "r") ||
+        (e.ctrlKey && e.key === "R")
       ) {
         e.preventDefault();
         e.stopPropagation();
+        return false;
       }
     };
-    window.addEventListener("keydown", disableShortcuts);
+
+    // Disable text selection
+    const disableSelection = (e) => {
+      if (e.ctrlKey && e.key === "a") {
+        e.preventDefault();
+        return false;
+      }
+    };
+
+    // Disable drag and drop
+    const disableDragDrop = (e) => {
+      e.preventDefault();
+      return false;
+    };
+
+    // Add event listeners
+    document.addEventListener("contextmenu", disableContextMenu, true);
+    document.addEventListener("keydown", disableShortcuts, true);
+    document.addEventListener("keydown", disableSelection, true);
+    document.addEventListener("selectstart", disableSelection, true);
+    document.addEventListener("dragstart", disableDragDrop, true);
+    document.addEventListener("drop", disableDragDrop, true);
+
+    // Disable developer tools detection
+    const devtools = {
+      open: false,
+      orientation: null
+    };
+
+    setInterval(() => {
+      if (window.outerHeight - window.innerHeight > 160 || window.outerWidth - window.innerWidth > 160) {
+        if (!devtools.open) {
+          devtools.open = true;
+          console.clear();
+          console.log("Developer tools detected!");
+        }
+      } else {
+        devtools.open = false;
+      }
+    }, 500);
+
+    // Disable console
+    if (typeof console !== "undefined") {
+      console.log = console.warn = console.error = console.info = console.debug = console.trace = () => {};
+    }
 
     // Cleanup on unmount
     return () => {
-      window.removeEventListener("contextmenu", disableContextMenu);
-      window.removeEventListener("keydown", disableShortcuts);
+      document.removeEventListener("contextmenu", disableContextMenu, true);
+      document.removeEventListener("keydown", disableShortcuts, true);
+      document.removeEventListener("keydown", disableSelection, true);
+      document.removeEventListener("selectstart", disableSelection, true);
+      document.removeEventListener("dragstart", disableDragDrop, true);
+      document.removeEventListener("drop", disableDragDrop, true);
     };
   }, [navigate]);
 
@@ -77,6 +167,7 @@ function Dashboard() {
             
             <h1 className="company-name">Mira Road Jamaat Relay Dashboard</h1>
           </div>
+          {/* Desktop logout button */}
           <button className="logout-btn" onClick={handleLogout}>
             Logout
           </button>
@@ -84,17 +175,47 @@ function Dashboard() {
       </header>
 
       {/* Main Content */}
-
-
-      <div style={{position: "relative"}}>
-        <YoutubeComponent/>
-        {/* Transparent overlay to block right-click and interaction on iframe */}
-        <div
+      <main className="dashboard-main">
+        <div className="video-container">
+          <YoutubeComponent />
+          {/* Enhanced overlay for security */}
+          <div
             className="iframe-overlay"
-            onContextMenu={(e) => e.preventDefault()}
-        />
-      </div>
-
+            onContextMenu={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              return false;
+            }}
+            onMouseDown={(e) => {
+              if (e.button === 2) {
+                e.preventDefault();
+                return false;
+              }
+            }}
+            onTouchStart={(e) => {
+              if (e.touches.length > 1) {
+                e.preventDefault();
+                return false;
+              }
+            }}
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: '100%',
+              height: '100%',
+              zIndex: 1,
+              pointerEvents: 'none',
+              background: 'transparent'
+            }}
+          />
+        </div>
+        
+        {/* Mobile logout button - only visible on mobile */}
+        <button className="mobile-logout-btn" onClick={handleLogout}>
+          Logout
+        </button>
+      </main>
 
       {/* Footer */}
       <footer className="dashboard-footer">

@@ -14,16 +14,15 @@
 
 .plyr__video-embed iframe {
     position: absolute;
-    top: -60px;
+    top: -60px;           /* Crop from top - adjust this value */
     left: 0;
     width: 100%;
-    height: calc(100% + 120px);
+    height: calc(100% + 120px);  /* Compensate for top/bottom crop */
     border: none;
-    transform: none;
+    transform: none;      /* Remove any existing transforms */
 }
 
 /* Alternative: Using clip-path for precise cropping */
 .plyr__video-embed iframe {
-    clip-path: inset(40px 0px 40px 0px);
+    clip-path: inset(40px 0px 40px 0px); /* top right bottom left */
 }
-
