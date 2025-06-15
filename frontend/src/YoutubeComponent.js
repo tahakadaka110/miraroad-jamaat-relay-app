@@ -58,7 +58,7 @@ const YouTubeLiveComponent = () => {
             <div
                 ref={containerRef}
                 data-plyr-provider="youtube"
-                data-plyr-embed-id="b6DrMMHFiL0"
+                data-plyr-embed-id="wE23Nlmp-X8"
                 style={{
                     aspectRatio: '16 / 9',
                     height: '100%',          // Make iframe larger
