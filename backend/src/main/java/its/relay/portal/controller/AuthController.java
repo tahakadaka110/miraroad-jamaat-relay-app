@@ -54,9 +54,6 @@ public class AuthController {
             return ResponseEntity.ok(Map.of("success", false, "message", "User already logged in on another device"));
         }
 
-        // Invalidate existing session before creating new one
-        //firebaseService.invalidateExistingSession(itsNumber);
-
         // Create JWT token
         String token = Jwts.builder()
                 .setSubject(itsNumber)
@@ -137,6 +134,7 @@ public class AuthController {
 
                 String itsNumber = claims.getSubject();
                 firebaseService.invalidateExistingSession(itsNumber);
+                firebaseService.updateUserActivity(itsNumber, false);
             } catch (Exception e) {
                 // Token already invalid, still return success
             }
