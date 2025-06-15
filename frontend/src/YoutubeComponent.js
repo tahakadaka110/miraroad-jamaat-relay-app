@@ -8,13 +8,15 @@ const YouTubeLiveComponent = () => {
     const playerRef = useRef(null);
 
     useEffect(() => {
-        playerRef.current = new Plyr(containerRef.current, {
+        const player = new Plyr(containerRef.current, {
             controls: [
-                'play-large', 'play', 'progress', 'current-time',
+                'progress', 'current-time','play','play-large',
                 'mute', 'volume', 'captions', 'pip', 'airplay', 'fullscreen'
             ],
+            autoplay: true,
+            muted: false,
             youtube: {
-                autoplay: 0,
+                autoplay: 1,
                 controls: 0,
                 disablekb: 1,
                 playsinline: 1,
@@ -27,7 +29,23 @@ const YouTubeLiveComponent = () => {
             }
         });
 
-        return () => playerRef.current?.destroy();
+        playerRef.current = player;
+
+        // 👇 Prevent pausing
+        player.on('pause', () => {
+            player.play(); // Automatically resumes if paused
+        });
+
+        // Disable right-click on the entire window
+        const disableContextMenu = (e) => {
+            e.preventDefault();
+        };
+        window.addEventListener("contextmenu", disableContextMenu);
+
+        return () => {
+            window.removeEventListener("contextmenu", disableContextMenu);
+            player.destroy();
+        };
     }, []);
 
     return (
@@ -40,7 +58,7 @@ const YouTubeLiveComponent = () => {
             <div
                 ref={containerRef}
                 data-plyr-provider="youtube"
-                data-plyr-embed-id="b6DrMMHFiL0"
+                data-plyr-embed-id="wE23Nlmp-X8"
                 style={{
                     aspectRatio: '16 / 9',
                     height: '120%',          // Make iframe larger
