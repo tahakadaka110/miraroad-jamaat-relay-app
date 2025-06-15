@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import ZoomComponent from "./ZoomComponent";
+import YoutubeComponent from "./YoutubeComponent";
 import "./Dashboard.css";
-import YouTubeLiveComponent from "./YoutubeComponent";
+import "plyr/dist/plyr.css";
 
 function Dashboard() {
   const navigate = useNavigate();
@@ -15,8 +15,31 @@ function Dashboard() {
       navigate("/");
       return;
     }
-
     setLoading(false);
+    // Disable right-click on the entire window
+    const disableContextMenu = (e) => {
+      e.preventDefault();
+    };
+    window.addEventListener("contextmenu", disableContextMenu);
+
+    // Disable common developer tools shortcuts
+    const disableShortcuts = (e) => {
+      if (
+          e.key === "F12" ||
+          (e.ctrlKey && e.shiftKey && ["I", "J", "C"].includes(e.key.toUpperCase())) ||
+          (e.ctrlKey && e.key.toLowerCase() === "u")
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+    window.addEventListener("keydown", disableShortcuts);
+
+    // Cleanup on unmount
+    return () => {
+      window.removeEventListener("contextmenu", disableContextMenu);
+      window.removeEventListener("keydown", disableShortcuts);
+    };
   }, [navigate]);
 
   const handleLogout = async () => {
@@ -61,11 +84,17 @@ function Dashboard() {
       </header>
 
       {/* Main Content */}
-      
-       
-          <YouTubeLiveComponent />
-        
-      
+
+
+      <div style={{position: "relative"}}>
+        <YoutubeComponent/>
+        {/* Transparent overlay to block right-click and interaction on iframe */}
+        <div
+            className="iframe-overlay"
+            onContextMenu={(e) => e.preventDefault()}
+        />
+      </div>
+
 
       {/* Footer */}
       <footer className="dashboard-footer">

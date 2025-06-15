@@ -19,7 +19,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api")
-@CrossOrigin(origins = "${cors.allowed.origins:https://localhost:3000}", allowCredentials = "true")
+@CrossOrigin(origins = "${cors.allowed.origins:http://localhost:3000}", allowCredentials = "true")
 public class AuthController {
 
     @Value("${jwt.secret.string}")

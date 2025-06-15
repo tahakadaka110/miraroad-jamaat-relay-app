@@ -14,7 +14,7 @@ import java.util.Arrays;
 @Configuration
 public class SecurityConfig {
 
-    @Value("${cors.allowed.origins:https://localhost:3000}")
+    @Value("${cors.allowed.origins:http://localhost:3000}")
     private String allowedOrigins;
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
