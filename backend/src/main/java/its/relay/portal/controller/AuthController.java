@@ -1,11 +1,14 @@
 package its.relay.portal.controller;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import its.relay.portal.model.LoginRequest;
 import its.relay.portal.service.FirebaseService;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,7 +18,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
-
 
 @RestController
 @RequestMapping("/api")
@@ -49,13 +51,11 @@ public class AuthController {
         }
 
         if (firebaseService.isUserActive(itsNumber)) {
-            return ResponseEntity.ok(Map.of(
-                    "success", false,
-                    "message", "User already logged in from another session"
-            ));
+            return ResponseEntity.ok(Map.of("success", false, "message", "User already logged in on another device"));
         }
+
         // Invalidate existing session before creating new one
-        firebaseService.invalidateExistingSession(itsNumber);
+        //firebaseService.invalidateExistingSession(itsNumber);
 
         // Create JWT token
         String token = Jwts.builder()
@@ -73,9 +73,59 @@ public class AuthController {
         return ResponseEntity.ok(response);
     }
 
+    @PostMapping("/validate")
+    public ResponseEntity<Map<String, Object>> validateToken(HttpServletRequest request) {
+        Map<String, Object> response = new HashMap<>();
+
+        try {
+            String authHeader = request.getHeader("Authorization");
+
+            if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+                response.put("success", false);
+                response.put("message", "Missing or invalid Authorization header");
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+            }
+
+            String token = authHeader.substring(7);
+
+            // Parse and validate JWT token
+            Claims claims = Jwts.parserBuilder()
+                    .setSigningKey(secretKey)
+                    .build()
+                    .parseClaimsJws(token)
+                    .getBody();
+
+            String itsNumber = claims.getSubject();
+
+            // Check if token is valid in Firebase/database
+            if (!firebaseService.isTokenValid(itsNumber, token)) {
+                response.put("success", false);
+                response.put("message", "Invalid or expired token");
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+            }
+
+            // Token is valid
+            response.put("success", true);
+            response.put("message", "Token is valid");
+
+            return ResponseEntity.ok(response);
+
+        } catch (JwtException e) {
+            // JWT parsing failed
+            response.put("success", false);
+            response.put("message", "Invalid JWT token: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+
+        } catch (Exception e) {
+            // General error
+            response.put("success", false);
+            response.put("message", "Token validation failed: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        }
+    }
+
     @PostMapping("/logout")
     public ResponseEntity<Map<String, Object>> logout(@RequestHeader("Authorization") String authHeader) throws Exception {
-        System.out.println("Inside Logout");
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             String token = authHeader.substring(7);
             try {
@@ -87,7 +137,6 @@ public class AuthController {
 
                 String itsNumber = claims.getSubject();
                 firebaseService.invalidateExistingSession(itsNumber);
-                firebaseService.updateUserActivity(itsNumber, false);
             } catch (Exception e) {
                 // Token already invalid, still return success
             }
