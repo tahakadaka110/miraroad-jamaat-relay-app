@@ -14,15 +14,31 @@
 
 .plyr__video-embed iframe {
     position: absolute;
-    top: -60px;           /* Crop from top - adjust this value */
+    top: -60px;
     left: 0;
     width: 100%;
-    height: calc(100% + 120px);  /* Compensate for top/bottom crop */
+    height: calc(100% + 120px);
     border: none;
-    transform: none;      /* Remove any existing transforms */
+    transform: none;
 }
 
 /* Alternative: Using clip-path for precise cropping */
 .plyr__video-embed iframe {
-    clip-path: inset(40px 0px 40px 0px); /* top right bottom left */
+    clip-path: inset(40px 0px 40px 0px);
+}
+
+@media (max-width: 768px) {
+    .plyr__video-wrapper {
+        position: relative !important;
+        padding-top: 56.25% !important; /* 16:9 aspect ratio */
+        height: auto !important;
+    }
+
+    .plyr__video-wrapper iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100% !important;
+        height: 100% !important;
+    }
 }
