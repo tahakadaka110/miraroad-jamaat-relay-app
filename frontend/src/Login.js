@@ -53,7 +53,7 @@ function Login() {
   return (
     <div className="login-container">
       <div className="login-box">
-        <h3 className="login-title">Mira Road Jamaat Relay App ITS Login</h3>
+        <h3 className="login-title">Mira Road Jamaat Relay ITS Login</h3>
         <form onSubmit={handleSubmit}>
           <input
             type="text"

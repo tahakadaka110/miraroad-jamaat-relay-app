@@ -164,8 +164,15 @@ function Dashboard() {
       <header className="dashboard-header">
         <div className="header-content">
           <div className="logo-section">
-            
-            <h1 className="company-name">Mira Road Jamaat Relay Dashboard</h1>
+            <div className="logo-wrapper">
+              <img 
+                src="./ashara_Mubaraka_Logo.jpg" 
+                alt="Mira Road Jamaat Logo" 
+                className="logo-image"
+              />
+              
+            </div>
+            <h1 className="company-name">Waaz Relay Dashboard</h1>
           </div>
           {/* Desktop logout button */}
           <button className="logout-btn" onClick={handleLogout}>
@@ -176,50 +183,55 @@ function Dashboard() {
 
       {/* Main Content */}
       <main className="dashboard-main">
-        <div className="video-container">
-          <YoutubeComponent />
-          {/* Enhanced overlay for security */}
-          <div
-            className="iframe-overlay"
-            onContextMenu={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              return false;
-            }}
-            onMouseDown={(e) => {
-              if (e.button === 2) {
+        <div className="video-section">
+          <h2 className="video-title">Live Stream</h2>
+          <div className="video-container">
+            <YoutubeComponent />
+            {/* Enhanced overlay for security */}
+            <div
+              className="iframe-overlay"
+              onContextMenu={(e) => {
                 e.preventDefault();
+                e.stopPropagation();
                 return false;
-              }
-            }}
-            onTouchStart={(e) => {
-              if (e.touches.length > 1) {
-                e.preventDefault();
-                return false;
-              }
-            }}
-            style={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              width: '100%',
-              height: '100%',
-              zIndex: 1,
-              pointerEvents: 'none',
-              background: 'transparent'
-            }}
-          />
+              }}
+              onMouseDown={(e) => {
+                if (e.button === 2) {
+                  e.preventDefault();
+                  return false;
+                }
+              }}
+              onTouchStart={(e) => {
+                if (e.touches.length > 1) {
+                  e.preventDefault();
+                  return false;
+                }
+              }}
+              style={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                width: '100%',
+                height: '100%',
+                zIndex: 1,
+                pointerEvents: 'none',
+                background: 'transparent'
+              }}
+            />
+          </div>
         </div>
         
-        {/* Mobile logout button - only visible on mobile */}
-        <button className="mobile-logout-btn" onClick={handleLogout}>
-          Logout
-        </button>
+        {/* Mobile logout section - only visible on mobile */}
+        <div className="mobile-logout-section">
+          <button className="mobile-logout-btn" onClick={handleLogout}>
+            Logout
+          </button>
+        </div>
       </main>
 
       {/* Footer */}
       <footer className="dashboard-footer">
-        <p>© 2025 Mira Road Jamaat Relay. All rights reserved.</p>
+        <p>© 2025 Mira Road Jamaat , Umoor Dakheliyah. All rights reserved.</p>
       </footer>
     </div>
   );

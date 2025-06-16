@@ -2,27 +2,68 @@
 .plyr--youtube {
     position: relative;
     overflow: hidden;
-    height: 100%;
+    height: 100% !important;
+    width: 100% !important;
 }
 
 /* Crop iframe from top and bottom */
 .plyr__video-embed {
     position: relative;
     overflow: hidden;
-    height: 100%;
+    height: 100% !important;
+    width: 100% !important;
 }
 
 .plyr__video-embed iframe {
     position: absolute;
-    top: -60px;           /* Crop from top - adjust this value */
+    top: -50px;           /* Crop from top - adjust this value */
     left: 0;
     width: 100%;
-    height: calc(100% + 120px);  /* Compensate for top/bottom crop */
+    height: calc(100% + 100px);  /* Compensate for top/bottom crop */
     border: none;
     transform: none;      /* Remove any existing transforms */
+    background: #000;     /* Ensure background is black to match video */
 }
 
 /* Alternative: Using clip-path for precise cropping */
 .plyr__video-embed iframe {
-    clip-path: inset(40px 0px 40px 0px); /* top right bottom left */
+    clip-path: inset(35px 0px 35px 0px); /* top right bottom left */
+}
+
+/* Ensure Plyr container fills parent */
+.plyr {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+/* Custom controls positioning */
+.plyr--youtube .plyr__controls {
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+    border-radius: 0;
+}
+
+/* Hide YouTube branding and controls */
+.plyr--youtube .plyr__video-embed iframe {
+    pointer-events: none;
+}
+
+.plyr--youtube .plyr__controls {
+    pointer-events: auto;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .plyr__video-embed iframe {
+        top: -40px;
+        height: calc(100% + 80px);
+        clip-path: inset(30px 0px 30px 0px);
+    }
+}
+
+@media (max-width: 480px) {
+    .plyr__video-embed iframe {
+        top: -30px;
+        height: calc(100% + 60px);
+        clip-path: inset(25px 0px 25px 0px);
+    }
 }

@@ -12,14 +12,16 @@ body,
   overflow-x: hidden;
 }
 
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
 /* Dashboard Container */
 .dashboard-container {
   min-height: 100vh;
-  height: 100vh;
   display: flex;
   flex-direction: column;
   background: linear-gradient(135deg, #f8f4eb 0%, #f2ede0 100%);
-  overflow: hidden;
 }
 
 /* Header Styles */
@@ -27,15 +29,12 @@ body,
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(10px);
   border-bottom: 2px solid rgba(178, 133, 69, 0.2);
-  padding: 0.5rem 1.5rem;
+  padding: 1rem 2rem;
   box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
-  position: fixed;
+  position: sticky;
   top: 0;
-  left: 0;
-  width: 100%;
   z-index: 1000;
   flex-shrink: 0;
-  box-sizing: border-box;
 }
 
 .header-content {
@@ -52,9 +51,51 @@ body,
   gap: 1rem;
 }
 
+/* Logo Wrapper */
+.logo-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Logo Image Styles */
+.logo-image {
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 20px rgba(178, 133, 69, 0.25);
+  transition: all 0.3s ease;
+  border: 2px solid rgba(178, 133, 69, 0.1);
+  backdrop-filter: blur(5px);
+  -webkit-user-drag: none;
+  -khtml-user-drag: none;
+  -moz-user-drag: none;
+  -o-user-drag: none;
+  user-drag: none;
+}
+
+.logo-image:hover {
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 6px 25px rgba(178, 133, 69, 0.35);
+  border-color: rgba(178, 133, 69, 0.3);
+}
+
+/* Enhanced logo image for high-quality display */
+.logo-image {
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: high-quality;
+}
+
+/* Fallback Company Logo (shown if image fails to load) */
 .company-logo {
-  width: 40px;
-  height: 40px;
+  width: 50px;
+  height: 50px;
   background: linear-gradient(135deg, #b28545 0%, #cd9a5b 100%);
   border-radius: 12px;
   display: flex;
@@ -71,32 +112,49 @@ body,
 .logo-text {
   color: white;
   font-weight: 700;
-  font-size: 1rem;
+  font-size: 1.2rem;
   letter-spacing: 1px;
 }
 
 .company-name {
   color: #b28545;
-  font-size: 1.2rem;
-  font-weight: 600;
+  font-size: 1.5rem;
+  font-weight: 700;
   margin: 0;
   letter-spacing: 0.5px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
 
 .logout-btn {
   background: linear-gradient(135deg, #b28545 0%, #cd9a5b 100%);
   color: white;
-  padding: 0.5rem 1rem;
-  font-size: 0.9rem;
+  padding: 0.75rem 2rem;
+  font-size: 1rem;
   font-weight: 600;
   border: none;
-  border-radius: 25px;
+  border-radius: 50px;
   cursor: pointer;
   box-shadow: 0 4px 15px rgba(178, 133, 69, 0.3);
   transition: all 0.3s ease;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  min-width: 80px;
+  position: relative;
+  overflow: hidden;
+}
+
+.logout-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.5s;
+}
+
+.logout-btn:hover::before {
+  left: 100%;
 }
 
 .logout-btn:hover {
@@ -109,11 +167,6 @@ body,
   transform: translateY(0);
 }
 
-/* Mobile Logout Button - Hidden by default */
-.mobile-logout-btn {
-  display: none;
-}
-
 /* Main Content */
 .dashboard-main {
   flex: 1;
@@ -121,25 +174,46 @@ body,
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 100%;
+  padding: 2rem;
   min-height: 0;
-  position: relative;
-  overflow: hidden;
-  padding: 1rem;
-  padding-top: calc(1rem + 60px); /* Account for fixed header */
+  gap: 2rem;
 }
 
-/* Video Container - Clean, no background, centered */
-.video-container {
-  width: 90vw;
-  height: 80vh;
+/* Video Section */
+.video-section {
+  width: 100%;
   max-width: 1200px;
-  max-height: 675px; /* 1200px * 9/16 for 16:9 aspect ratio */
-  position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  /* No background, no border, no shadow - just the video */
+  gap: 1.5rem;
+}
+
+.video-title {
+  color: #b28545;
+  font-size: 1.8rem;
+  font-weight: 700;
+  text-align: center;
+  margin: 0;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  letter-spacing: 0.5px;
+}
+
+.video-container {
+  width: 100%;
+  aspect-ratio: 16/9;
+  max-width: 1000px;
+  position: relative;
+  border-radius: 20px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+  background: #000;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.video-container:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
 }
 
 /* Iframe overlay for security */
@@ -154,12 +228,63 @@ body,
   background: transparent;
 }
 
+/* Mobile logout button - hidden by default */
+.mobile-logout-section {
+  display: none;
+  width: 100%;
+  max-width: 400px;
+  padding: 0 1rem;
+}
+
+.mobile-logout-btn {
+  width: 100%;
+  background: linear-gradient(135deg, #b28545 0%, #cd9a5b 100%);
+  color: white;
+  padding: 1rem 2rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(178, 133, 69, 0.3);
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  position: relative;
+  overflow: hidden;
+}
+
+.mobile-logout-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.5s;
+}
+
+.mobile-logout-btn:hover::before {
+  left: 100%;
+}
+
+.mobile-logout-btn:hover {
+  background: linear-gradient(135deg, #9a7139 0%, #b28545 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(178, 133, 69, 0.4);
+}
+
+.mobile-logout-btn:active {
+  transform: translateY(0);
+}
+
 /* Footer Styles */
 .dashboard-footer {
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(10px);
   border-top: 2px solid rgba(178, 133, 69, 0.2);
-  padding: 0.5rem 1.5rem;
+  padding: 1.5rem 2rem;
   text-align: center;
   box-shadow: 0 -2px 15px rgba(0, 0, 0, 0.08);
   flex-shrink: 0;
@@ -168,8 +293,8 @@ body,
 .dashboard-footer p {
   margin: 0;
   color: #b28545;
-  font-size: 0.85rem;
-  font-weight: 500;
+  font-size: 1rem;
+  font-weight: 600;
   letter-spacing: 0.5px;
 }
 
@@ -197,7 +322,6 @@ body,
   context-menu: none;
 }
 
-/* Disable text selection on video area */
 .video-container * {
   -webkit-user-select: none !important;
   -moz-user-select: none !important;
@@ -208,180 +332,198 @@ body,
 
 /* Responsive Design */
 @media (max-width: 1024px) {
+  .dashboard-main {
+    padding: 1.5rem;
+  }
+  
   .video-container {
-    width: 95vw;
-    height: 75vh;
-    max-height: none;
+    max-width: 100%;
+  }
+  
+  .company-name {
+    font-size: 1.3rem;
+  }
+  
+  .video-title {
+    font-size: 1.6rem;
+  }
+  
+  .logo-image {
+    width: 55px;
+    height: 55px;
   }
 }
 
 @media (max-width: 768px) {
   .dashboard-header {
-    padding: 0.6rem 1rem;
+    padding: 1rem;
   }
   
   .header-content {
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 1rem;
     text-align: center;
-    align-items: center;
   }
   
   .logo-section {
-    flex-direction: row;
-    gap: 0.5rem;
-    align-items: center;
     justify-content: center;
   }
   
   .company-name {
-    font-size: 0.85rem;
-    font-weight: 600;
+    font-size: 1.2rem;
     text-align: center;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 100%;
+  }
+  
+  .logo-image {
+    width: 50px;
+    height: 50px;
   }
   
   .company-logo {
-    width: 35px;
-    height: 35px;
-    flex-shrink: 0;
+    width: 45px;
+    height: 45px;
   }
   
   .logo-text {
-    font-size: 0.9rem;
+    font-size: 1rem;
   }
   
-  /* Hide desktop logout button on mobile */
+  /* Hide desktop logout button */
   .logout-btn {
     display: none;
   }
   
-  /* Show mobile logout button */
-  .mobile-logout-btn {
+  /* Show mobile logout section */
+  .mobile-logout-section {
     display: block;
-    background: linear-gradient(135deg, #b28545 0%, #cd9a5b 100%);
-    color: white;
-    padding: 0.75rem 2rem;
-    font-size: 0.9rem;
-    font-weight: 600;
-    border: none;
-    border-radius: 25px;
-    cursor: pointer;
-    box-shadow: 0 4px 15px rgba(178, 133, 69, 0.3);
-    transition: all 0.3s ease;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-top: 1rem;
-    width: 100%;
-    max-width: 200px;
-  }
-  
-  .mobile-logout-btn:hover {
-    background: linear-gradient(135deg, #9a7139 0%, #b28545 100%);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(178, 133, 69, 0.4);
-  }
-  
-  .mobile-logout-btn:active {
-    transform: translateY(0);
   }
   
   .dashboard-main {
-    padding: 0.25rem;
-    padding-top: calc(0.25rem + 70px);
+    padding: 1rem;
+    gap: 1.5rem;
+  }
+  
+  .video-title {
+    font-size: 1.4rem;
   }
   
   .video-container {
-    width: 98vw;
-    height: 70vh;
-    max-height: none;
+    border-radius: 15px;
   }
   
   .dashboard-footer {
-    padding: 0.4rem 1rem;
+    padding: 1rem;
   }
   
   .dashboard-footer p {
-    font-size: 0.75rem;
+    font-size: 0.9rem;
   }
 }
 
 @media (max-width: 480px) {
   .dashboard-header {
-    padding: 0.5rem 0.75rem;
+    padding: 0.75rem;
   }
   
   .company-name {
-    font-size: 0.8rem;
+    font-size: 1rem;
+  }
+  
+  .logo-image {
+    width: 45px;
+    height: 45px;
   }
   
   .company-logo {
-    width: 32px;
-    height: 32px;
+    width: 40px;
+    height: 40px;
   }
   
   .logo-text {
-    font-size: 0.8rem;
-  }
-  
-  .mobile-logout-btn {
-    padding: 0.6rem 1.5rem;
-    font-size: 0.85rem;
-    margin-top: 0.75rem;
+    font-size: 0.9rem;
   }
   
   .dashboard-main {
-    padding-top: calc(0.25rem + 65px);
+    padding: 0.75rem;
+    gap: 1rem;
+  }
+  
+  .video-title {
+    font-size: 1.2rem;
   }
   
   .video-container {
-    width: 99vw;
-    height: 65vh;
-    max-height: none;
+    border-radius: 12px;
+  }
+  
+  .mobile-logout-btn {
+    padding: 0.9rem 1.5rem;
+    font-size: 1rem;
   }
   
   .dashboard-footer {
-    padding: 0.3rem 0.75rem;
+    padding: 0.75rem;
   }
   
   .dashboard-footer p {
-    font-size: 0.7rem;
-    line-height: 1.3;
+    font-size: 0.8rem;
   }
 }
 
 /* Landscape orientation for mobile */
 @media (max-width: 768px) and (orientation: landscape) {
   .dashboard-header {
-    padding: 0.3rem 1rem;
+    padding: 0.5rem 1rem;
   }
   
-  .dashboard-footer {
-    padding: 0.2rem 1rem;
+  .header-content {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+  
+  .logo-section {
+    gap: 0.5rem;
+  }
+  
+  .company-name {
+    font-size: 1rem;
+  }
+  
+  .logo-image {
+    width: 40px;
+    height: 40px;
+  }
+  
+  .company-logo {
+    width: 35px;
+    height: 35px;
+  }
+  
+  .mobile-logout-section {
+    display: none;
+  }
+  
+  .logout-btn {
+    display: block;
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
   }
   
   .dashboard-main {
-    padding: 0.1rem;
-    padding-top: calc(0.1rem + 55px);
+    padding: 0.5rem;
+    gap: 1rem;
   }
   
-  .video-container {
-    width: 99vw;
-    height: 80vh;
-    max-height: none;
+  .video-title {
+    font-size: 1.1rem;
   }
   
-  .mobile-logout-btn {
-    margin-top: 0.3rem;
-    padding: 0.4rem 1.2rem;
-    font-size: 0.8rem;
+  .dashboard-footer {
+    padding: 0.5rem;
   }
   
   .dashboard-footer p {
-    font-size: 0.65rem;
+    font-size: 0.75rem;
   }
 }
 
@@ -401,15 +543,32 @@ body,
   animation: fadeIn 0.6s ease-out;
 }
 
+/* Logo fade-in animation */
+@keyframes logoFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.logo-image {
+  animation: logoFadeIn 0.8s ease-out 0.2s both;
+}
+
 /* Focus states for accessibility */
 .logout-btn:focus,
 .mobile-logout-btn:focus {
-  outline: 2px solid #b28545;
+  outline: 3px solid rgba(178, 133, 69, 0.5);
   outline-offset: 2px;
 }
 
+.logo-image:focus,
 .company-logo:focus {
-  outline: 2px solid #b28545;
+  outline: 3px solid rgba(178, 133, 69, 0.5);
   outline-offset: 2px;
 }
 
@@ -443,4 +602,45 @@ body {
   -moz-user-select: none;
   -ms-user-select: none;
   user-select: none;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(178, 133, 69, 0.1);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(178, 133, 69, 0.3);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(178, 133, 69, 0.5);
+}
+
+/* Logo container enhancements for better visual integration */
+.logo-wrapper {
+  position: relative;
+}
+
+.logo-wrapper::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  right: -5px;
+  bottom: -5px;
+  background: linear-gradient(45deg, rgba(178, 133, 69, 0.1), rgba(205, 154, 91, 0.1));
+  border-radius: 20px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: -1;
+}
+
+.logo-wrapper:hover::before {
+  opacity: 1;
 }

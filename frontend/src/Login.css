@@ -139,3 +139,23 @@
     padding: 0.85rem 0;
   }
 }
+
+
+/* Footer Styles */
+.dashboard-footer {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-top: 2px solid rgba(178, 133, 69, 0.2);
+  padding: 1.5rem 2rem;
+  text-align: center;
+  box-shadow: 0 -2px 15px rgba(0, 0, 0, 0.08);
+  flex-shrink: 0;
+}
+
+.dashboard-footer p {
+  margin: 0;
+  color: #b28545;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}

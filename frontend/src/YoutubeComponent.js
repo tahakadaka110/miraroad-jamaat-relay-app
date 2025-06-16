@@ -50,24 +50,26 @@ const YouTubeLiveComponent = () => {
 
     return (
         <div style={{
-            maxWidth: '960px',
-            margin: 'auto',
-            height: '540px',        // Fixed height for cropping
-            overflow: 'hidden'      // Hide overflow
+            width: '100%',
+            height: '100%',
+            position: 'relative',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            overflow: 'hidden'
         }}>
             <div
                 ref={containerRef}
                 data-plyr-provider="youtube"
-                data-plyr-embed-id="wE23Nlmp-X8"
+                data-plyr-embed-id="87E8wwtqugA"
                 style={{
-                    aspectRatio: '16 / 9',
-                    height: '100%',          // Make iframe larger
-                    //marginTop: '-10%'        // Shift up to crop top
+                    width: '100%',
+                    height: '100%',
+                    aspectRatio: '16 / 9'
                 }}
             />
         </div>
     );
 };
-
 
 export default YouTubeLiveComponent;
