@@ -31,7 +31,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     // Paths that don't require authentication
     private static final List<String> EXCLUDED_PATHS = Arrays.asList(
-            "/api/login"
+            "/api/login", "/api/admin/login"
     );
 
     public JwtAuthenticationFilter(FirebaseService firebaseService) {
@@ -73,7 +73,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             String itsNumber = claims.getSubject();
 
-            if (!firebaseService.isTokenValid(itsNumber, token)) {
+            if (!itsNumber.contains("ADMIN") && !firebaseService.isTokenValid(itsNumber, token)) {
                 sendUnauthorizedResponse(response, "Invalid or expired token");
                 return;
             }
