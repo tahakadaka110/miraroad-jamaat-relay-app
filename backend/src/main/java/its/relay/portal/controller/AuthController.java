@@ -5,6 +5,7 @@ import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import its.relay.portal.model.LoginRequest;
+import its.relay.portal.model.BulkUserRequest;
 import its.relay.portal.service.FirebaseService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
@@ -141,4 +142,40 @@ public class AuthController {
         }
         return ResponseEntity.ok(Map.of("success", true, "message", "Logged out"));
     }
+
+    @PostMapping("/bulk-create")
+    public ResponseEntity<Map<String, Object>> bulkCreateUsers(@RequestBody BulkUserRequest request) {
+        Map<String, Object> response = new HashMap<>();
+        Map<String, String> userResults = new HashMap<>();
+
+        try {
+            String[] itsNumbers = request.getItsNumbers().split(",");
+
+            for (String rawIts : itsNumbers) {
+                String itsNumber = rawIts.trim();
+                try {
+                    if (firebaseService.isUserPresent(itsNumber)) {
+                        userResults.put(itsNumber, "User already exists");
+                        continue;
+                    }
+
+                    firebaseService.createUser(itsNumber);
+                    userResults.put(itsNumber, "Created successfully");
+
+                } catch (Exception e) {
+                    userResults.put(itsNumber, "Error: " + e.getMessage());
+                }
+            }
+
+            response.put("success", true);
+            response.put("results", userResults);
+            return ResponseEntity.ok(response);
+
+        } catch (Exception e) {
+            response.put("success", false);
+            response.put("message", "Bulk creation failed: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        }
+    }
+
 }
