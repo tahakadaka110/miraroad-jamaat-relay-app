@@ -1,0 +1,11 @@
+---
+applications:
+  - name: miraroad-jamaat-relay-portal
+    random-route: true
+    path: ./target/miraroad-jamaat-relay-portal-0.0.1-SNAPSHOT.jar
+    memory: 1024M
+    buildpacks:
+      - sap_java_buildpack_jakarta
+    env:
+      JBP_CONFIG_COMPONENTS: "jres: ['com.sap.xs.java.buildpack.jdk.SAPMachineJDK']"
+      JBP_CONFIG_SAP_MACHINE_JDK : "{ version: 17.+ }"
