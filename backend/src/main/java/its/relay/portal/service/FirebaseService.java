@@ -12,6 +12,14 @@ import java.util.Map;
 import java.util.concurrent.ExecutionException;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
+
+
+import com.google.cloud.firestore.WriteBatch;
+import com.google.cloud.firestore.QuerySnapshot;
+import com.google.cloud.firestore.QueryDocumentSnapshot;
+import com.google.cloud.firestore.DocumentReference;
+
 
 
 
@@ -157,17 +165,66 @@ public class FirebaseService {
         }
     }
 
-    public void createUser(String itsNumber) {
+    public void createUser(String itsNumber, String name, String phone) {
+        Map<String, Object> userData = new HashMap<>();
+        userData.put("itsNumber", itsNumber);
+        userData.put("name", name);
+        userData.put("phone", phone);
+        userData.put("active", "N");
         try {
-            Map<String, Object> userData = new HashMap<>();
-            userData.put("itsNumber", itsNumber);
-            //userData.put("createdAt", FieldValue.serverTimestamp());
-            userData.put("active", "N");
-
             firestore.collection("users").document(itsNumber).set(userData).get();
-        } catch (Exception e) {
-            e.printStackTrace();
-            throw new RuntimeException("Failed to create user: " + e.getMessage());
+        } catch (InterruptedException | ExecutionException e) {
+            logger.error("Error creating user: {}", itsNumber, e);
+            throw new RuntimeException("Failed to create user: " + itsNumber, e);
         }
     }
+
+
+    public Map<String, Object> getUserStatus(String itsNumber) throws ExecutionException, InterruptedException {
+        DocumentSnapshot doc = firestore.collection("users")
+                .document(itsNumber)
+                .get()
+                .get();
+
+        if (!doc.exists()) return null;
+
+        // Extract the 'active' field with fallback to "N" if missing
+        String activeStatus = doc.getString("active");
+        //System.out.println(activeStatus);
+        Map<String, Object> statusMap = new HashMap<>();
+        statusMap.put("active", activeStatus != null ? activeStatus : "N");
+
+        return statusMap;
+    }
+
+
+    public void resetUserStatus(String itsNumber) throws ExecutionException, InterruptedException {
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("active", "N");
+        firestore.collection("users")
+                .document(itsNumber)
+                .update(updates)
+                .get();
+    }
+
+    public void resetAllUsersStatus() throws ExecutionException, InterruptedException {
+        WriteBatch batch = firestore.batch();
+
+        // Get all users
+        ApiFuture<QuerySnapshot> future = firestore.collection("users").get();
+        List<QueryDocumentSnapshot> docs = future.get().getDocuments();
+
+        // Batch update
+        for (QueryDocumentSnapshot doc : docs) {
+            DocumentReference ref = doc.getReference();
+            batch.update(ref, "active", "N");
+        }
+
+        // Commit batch
+        if (!docs.isEmpty()) {
+            batch.commit().get();
+        }
+    }
+
+
 }

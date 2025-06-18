@@ -199,53 +199,6 @@ public class AdminAuthController {
         return ResponseEntity.ok(response);
     }
 
-    @PostMapping("/bulk-create")
-    public ResponseEntity<Map<String, Object>> bulkCreateUsers(
-            @RequestBody BulkUserRequest request,
-            HttpServletRequest httpRequest) {
-
-        Map<String, Object> response = new HashMap<>();
-
-        try {
-            // Validate admin token
-            String adminItsNumber = validateAdminToken(httpRequest);
-            if (adminItsNumber == null) {
-                response.put("success", false);
-                response.put("message", "Invalid admin token");
-                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
-            }
-
-            Map<String, String> userResults = new HashMap<>();
-            String[] itsNumbers = request.getItsNumbers().split(",");
-
-            for (String rawIts : itsNumbers) {
-                String itsNumber = rawIts.trim();
-                try {
-                    if (firebaseService.isUserPresent(itsNumber)) {
-                        userResults.put(itsNumber, "User already exists");
-                        continue;
-                    }
-
-                    firebaseService.createUser(itsNumber);
-                    userResults.put(itsNumber, "Created successfully");
-
-                } catch (Exception e) {
-                    userResults.put(itsNumber, "Error: " + e.getMessage());
-                }
-            }
-
-            response.put("success", true);
-            response.put("results", userResults);
-            response.put("message", "Bulk user creation completed");
-            return ResponseEntity.ok(response);
-
-        } catch (Exception e) {
-            response.put("success", false);
-            response.put("message", "Bulk creation failed: " + e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
-        }
-    }
-
     // Helper method to validate admin token and extract ITS number
     private String validateAdminToken(HttpServletRequest request) {
         try {
@@ -282,4 +235,134 @@ public class AdminAuthController {
             return null;
         }
     }
+
+    @PostMapping("/create-admin")
+    public ResponseEntity<Map<String, Object>> createAdminUser(
+            @RequestBody Map<String, String> request,
+            HttpServletRequest httpRequest) {
+        Map<String, Object> response = new HashMap<>();
+        try {
+            String adminItsNumber = validateAdminToken(httpRequest);
+            if (adminItsNumber == null) {
+                response.put("success", false);
+                response.put("message", "Invalid admin token");
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+            }
+            String itsNumber = request.get("itsNumber");
+            if (itsNumber == null || itsNumber.trim().isEmpty()) {
+                response.put("success", false);
+                response.put("message", "ITS Number is required");
+                return ResponseEntity.badRequest().body(response);
+            }
+            if (adminFirebaseService.isAdminPresent(itsNumber)) {
+                response.put("success", false);
+                response.put("message", "Admin already exists");
+                return ResponseEntity.ok(response);
+            }
+            // Set active as 'Y' and admin as true
+            adminFirebaseService.createAdmin(itsNumber, "", "", null);
+            response.put("success", true);
+            response.put("message", "Admin created successfully");
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            response.put("success", false);
+            response.put("message", "Failed to create admin: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        }
+    }
+
+    @PostMapping("/bulk-create")
+    public ResponseEntity<Map<String, Object>> bulkCreateUsers(@RequestBody BulkUserRequest request) {
+        Map<String, Object> response = new HashMap<>();
+        Map<String, String> userResults = new HashMap<>();
+
+        try {
+            String[] lines = request.getBulkUserData().split("\\r?\\n");
+            for (String line : lines) {
+                String[] parts = line.split(",");
+                if (parts.length != 3) {
+                    userResults.put(line, "Invalid format");
+                    continue;
+                }
+                String itsNumber = parts[0].trim();
+                String name = parts[1].trim();
+                String phone = parts[2].trim();
+
+                try {
+                    if (firebaseService.isUserPresent(itsNumber)) {
+                        userResults.put(itsNumber, "User already exists");
+                        continue;
+                    }
+                    firebaseService.createUser(itsNumber, name, phone);
+                    userResults.put(itsNumber, "Created successfully");
+                } catch (Exception e) {
+                    userResults.put(itsNumber, "Error: " + e.getMessage());
+                }
+            }
+            response.put("success", true);
+            response.put("results", userResults);
+            return ResponseEntity.ok(response);
+
+        } catch (Exception e) {
+            response.put("success", false);
+            response.put("message", "Bulk creation failed: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        }
+    }
+
+    @GetMapping("/user-status/{itsNumber}")
+    public ResponseEntity<Map<String, Object>> getUserStatus(@PathVariable String itsNumber) {
+        System.out.println("Inside get status");
+        Map<String, Object> response = new HashMap<>();
+        try {
+            Map<String, Object> user = firebaseService.getUserStatus(itsNumber);
+            if (user == null) {
+                response.put("success", false);
+                response.put("message", "User not found");
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+            }
+            response.put("success", true);
+            response.put("active", user.get("active"));
+            System.out.println("Status: "+user.get("active"));
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            response.put("success", false);
+            response.put("message", "Error retrieving status: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        }
+    }
+
+    // Reset single user
+    @PostMapping("/reset-status/{itsNumber}")
+    public ResponseEntity<Map<String, Object>> resetUserStatus(@PathVariable String itsNumber) {
+        Map<String, Object> response = new HashMap<>();
+        try {
+            firebaseService.resetUserStatus(itsNumber);
+            response.put("success", true);
+            response.put("message", "Status reset to inactive");
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            response.put("success", false);
+            response.put("message", "Error resetting status: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        }
+    }
+
+    // Reset all users
+    @PostMapping("/reset-all-status")
+    public ResponseEntity<Map<String, Object>> resetAllUsersStatus() {
+        Map<String, Object> response = new HashMap<>();
+        try {
+            firebaseService.resetAllUsersStatus();
+            response.put("success", true);
+            response.put("message", "All users reset to inactive");
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            response.put("success", false);
+            response.put("message", "Error resetting all statuses: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        }
+    }
+
+
 }

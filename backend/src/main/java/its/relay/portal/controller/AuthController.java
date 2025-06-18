@@ -143,7 +143,7 @@ public class AuthController {
         return ResponseEntity.ok(Map.of("success", true, "message", "Logged out"));
     }
 
-    @PostMapping("/bulk-create")
+   /* @PostMapping("/bulk-create")
     public ResponseEntity<Map<String, Object>> bulkCreateUsers(@RequestBody BulkUserRequest request) {
         Map<String, Object> response = new HashMap<>();
         Map<String, String> userResults = new HashMap<>();
@@ -176,6 +176,6 @@ public class AuthController {
             response.put("message", "Bulk creation failed: " + e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
         }
-    }
+    }*/
 
 }

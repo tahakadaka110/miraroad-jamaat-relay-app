@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.List;
 import java.util.concurrent.ExecutionException;
 
 @Service
@@ -250,12 +251,13 @@ public class AdminFirebaseService {
         try {
             Map<String, Object> adminData = new HashMap<>();
             adminData.put("itsNumber", itsNumber);
-            adminData.put("name", name);
+            /*adminData.put("name", name);
             adminData.put("email", email);
-            adminData.put("password", password != null ? password : defaultAdminPassword);
+            adminData.put("password", password != null ? password : defaultAdminPassword);*/
             adminData.put("role", "Administrator");
             adminData.put("active", "N");
             adminData.put("createdAt", new Date());
+            adminData.put("admin",true);
 
             firestore.collection(ADMINS_COLLECTION).document(itsNumber).set(adminData).get();
             logger.info("Admin created successfully: {}", itsNumber);
