@@ -226,5 +226,22 @@ public class FirebaseService {
         }
     }
 
+    public String getCurrentLiveVideoId() {
+        try {
+            DocumentSnapshot doc = firestore.collection("liveStreams")
+                    .document("streams")
+                    .get()
+                    .get();
+
+            if (doc.exists()) {
+                return doc.getString("videoId");
+            }
+        } catch (InterruptedException | ExecutionException e) {
+            logger.error("Error fetching live video ID", e);
+        }
+
+        return null;
+    }
+
 
 }

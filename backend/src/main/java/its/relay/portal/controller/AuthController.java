@@ -178,4 +178,24 @@ public class AuthController {
         }
     }*/
 
+    @GetMapping("/getStream")
+    public ResponseEntity<Map<String, Object>> getStream(HttpServletRequest request) {
+        Map<String, Object> response = new HashMap<>();
+        try {
+            String videoId = firebaseService.getCurrentLiveVideoId();
+            System.out.println(videoId);
+
+            if (videoId == null || videoId.isEmpty()) {
+                return ResponseEntity.ok(Map.of("success", true, "videoId", ""));
+            }
+
+            return ResponseEntity.ok(Map.of("success", true, "videoId", videoId));
+
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("success", false, "message", "Failed to fetch stream info"));
+        }
+    }
+
+
 }

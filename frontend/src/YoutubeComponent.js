@@ -3,7 +3,7 @@ import Plyr from 'plyr';
 import 'plyr/dist/plyr.css';
 import "./YoutubeComponent.css"
 
-const YouTubeLiveComponent = () => {
+const YouTubeLiveComponent = ({ videoId }) => {
     const containerRef = useRef(null);
     const playerRef = useRef(null);
 
@@ -61,7 +61,7 @@ const YouTubeLiveComponent = () => {
             <div
                 ref={containerRef}
                 data-plyr-provider="youtube"
-                data-plyr-embed-id="87E8wwtqugA"
+                data-plyr-embed-id={videoId}
                 style={{
                     width: '100%',
                     height: '100%',

@@ -7,6 +7,7 @@ import "plyr/dist/plyr.css";
 function Dashboard() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
+  const [videoId, setVideoId] = useState("");
   const apiUrl = process.env.REACT_APP_API_BASE_URL;
 
   useEffect(() => {
@@ -40,6 +41,7 @@ function Dashboard() {
         // Token is valid, proceed with loading
         console.log("Token validation successful:", data.message);
         setLoading(false);
+        fetchVideoId();
         
       } catch (error) {
         console.error("Token validation failed:", error);
@@ -103,6 +105,24 @@ function Dashboard() {
       open: false,
       orientation: null
     };
+
+    async function fetchVideoId() {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${apiUrl}/getStream`, {
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      });
+
+
+      const data = await res.json();
+      setVideoId(data.videoId);
+
+    }
+
+
 
     setInterval(() => {
       if (window.outerHeight - window.innerHeight > 160 || window.outerWidth - window.innerWidth > 160) {
@@ -186,7 +206,7 @@ function Dashboard() {
         <div className="video-section">
           <h2 className="video-title">Live Stream</h2>
           <div className="video-container">
-            <YoutubeComponent />
+            {videoId ? <YoutubeComponent videoId={videoId} /> : <p>Loading video...</p>}
             {/* Enhanced overlay for security */}
             <div
               className="iframe-overlay"
