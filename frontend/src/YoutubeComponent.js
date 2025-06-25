@@ -10,7 +10,7 @@ const YouTubeLiveComponent = ({ videoId }) => {
     useEffect(() => {
         const player = new Plyr(containerRef.current, {
             controls: [
-                'progress', 'current-time','play','play-large',
+                'play-large',
                 'mute', 'volume', 'captions', 'pip', 'airplay', 'fullscreen'
             ],
             autoplay: true,
