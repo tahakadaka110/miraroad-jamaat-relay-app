@@ -8,6 +8,7 @@ function AdminDashboard() {
     totalUsers: 0,
     activeStreams: 0,
     todayLogins: 0,
+    activeUsers: 0,
     systemStatus: "Online"
   });
   const [loading, setLoading] = useState(true);
@@ -388,16 +389,13 @@ function AdminDashboard() {
             <div className="admin-stat-label">Today's Logins</div>
           </div>
           <div className="admin-stat-card">
-            <div className="admin-stat-number" style={{
-              color: stats.systemStatus === 'Online' ? '#28a745' : '#dc3545'
-            }}>
-              {stats.systemStatus}
-            </div>
-            <div className="admin-stat-label">System Status</div>
+             <div className="admin-stat-number">{stats.activeUsers}</div>
+             <div className="admin-stat-label">Active Users</div>
           </div>
+
         </section>
 
-        /* Admin Controls Section
+        {/* Admin Controls Section */}
         <section className="admin-controls-section">
           <h2 className="admin-controls-title">Admin Controls</h2>
           <div className="admin-controls-grid">
