@@ -243,5 +243,73 @@ public class FirebaseService {
         return null;
     }
 
+    public void enableUser(String itsNumber) throws ExecutionException, InterruptedException {
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("Enable", "Y");
+        firestore.collection("users")
+                .document(itsNumber)
+                .update(updates)
+                .get();
+    }
 
+    public void disableUser(String itsNumber) throws ExecutionException, InterruptedException {
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("Enable", "N");
+        firestore.collection("users")
+                .document(itsNumber)
+                .update(updates)
+                .get();
+    }
+
+    public void enableAllUser() throws ExecutionException, InterruptedException {
+        WriteBatch batch = firestore.batch();
+
+        // Get all users
+        ApiFuture<QuerySnapshot> future = firestore.collection("users").get();
+        List<QueryDocumentSnapshot> docs = future.get().getDocuments();
+
+        // Batch update
+        for (QueryDocumentSnapshot doc : docs) {
+            DocumentReference ref = doc.getReference();
+            batch.update(ref, "Enable", "Y");
+        }
+
+        // Commit batch
+        if (!docs.isEmpty()) {
+            batch.commit().get();
+        }
+    }
+
+    public void disableAllUser() throws ExecutionException, InterruptedException {
+        WriteBatch batch = firestore.batch();
+
+        // Get all users
+        ApiFuture<QuerySnapshot> future = firestore.collection("users").get();
+        List<QueryDocumentSnapshot> docs = future.get().getDocuments();
+
+        // Batch update
+        for (QueryDocumentSnapshot doc : docs) {
+            DocumentReference ref = doc.getReference();
+            batch.update(ref, "Enable", "N");
+        }
+
+        // Commit batch
+        if (!docs.isEmpty()) {
+            batch.commit().get();
+        }
+    }
+
+    public boolean isUserDisabled(String itsNumber) {
+        try {
+            DocumentSnapshot document = firestore.collection(USERS_COLLECTION)
+                    .document(itsNumber)
+                    .get()
+                    .get();
+
+            return document.exists() && "N".equals(document.getString("Enable"));
+        } catch (InterruptedException | ExecutionException e) {
+            logger.error("Error checking user enable status: {}", itsNumber, e);
+            return false;
+        }
+    }
 }

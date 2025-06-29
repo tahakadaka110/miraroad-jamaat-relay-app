@@ -51,6 +51,10 @@ public class AuthController {
             return ResponseEntity.ok(Map.of("success", false, "message", "Invalid ITS Number"));
         }
 
+        if (firebaseService.isUserDisabled(itsNumber)) {
+            return ResponseEntity.ok(Map.of("success", false, "message", "ITS Number has been disabled"));
+        }
+
         if (firebaseService.isUserActive(itsNumber)) {
             return ResponseEntity.ok(Map.of("success", false, "message", "User already logged in on another device"));
         }

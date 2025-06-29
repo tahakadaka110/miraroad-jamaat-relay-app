@@ -34,6 +34,7 @@ function AdminDashboard() {
   const [showActiveForm, setShowActiveForm] = useState(false);
   const [statusMessage, setStatusMessage] = useState('');
   const [statusLoading, setStatusLoading] = useState(false);
+  const [showEnableDisableForm, setShowEnableDisableForm] = useState(false);
   const apiUrl = process.env.REACT_APP_API_BASE_URL;
 
   // Check authentication and fetch admin data on component mount
@@ -148,6 +149,7 @@ function AdminDashboard() {
     setShowCreateUserForm(false);
     setBulkCreateStatus({ loading: false, results: null, message: "", success: null });
     setBulkItsNumbers("");
+    setShowEnableDisableForm(false);
   };
 
   const handleCreateAdminSubmit = async (e) => {
@@ -201,6 +203,7 @@ function AdminDashboard() {
     setShowCreateAdminForm(false);
     setCreateAdminStatus({ loading: false, message: "", success: null });
     setItsNumber("");
+    setShowEnableDisableForm(false);
   };
 
   const handleBulkCreateSubmit = async (e) => {
@@ -251,6 +254,7 @@ function AdminDashboard() {
     setBulkItsNumbers("");
     setCreateAdminStatus({ loading: false, message: "", success: null });
     setItsNumber("");
+    setShowEnableDisableForm(false);
 
   };
 
@@ -321,6 +325,113 @@ function AdminDashboard() {
       setStatusMessage('Error resetting all statuses');
     }
     setStatusLoading(false);
+  };
+
+  const handleEnableDisable = () => {
+    setShowEnableDisableForm(!showEnableDisableForm);
+    setShowActiveForm(false);
+    setShowCreateUserForm(false);
+    setShowCreateAdminForm(false);
+    setBulkCreateStatus({ loading: false, results: null, message: "", success: null });
+    setBulkItsNumbers("");
+    setCreateAdminStatus({ loading: false, message: "", success: null });
+    setItsNumber("");
+    setStatusMessage("");
+
+  };
+
+  const handleEnable = async () => {
+    setStatusLoading(true);
+    setStatusMessage('');
+    try {
+      const adminToken = localStorage.getItem("adminToken");
+      const headers = {
+
+        "Authorization": `Bearer ${adminToken}`,
+        "Content-Type": "application/json",
+      };
+      const res = await fetch(`${apiUrl}/admin/enable/${itsNumber}`, {
+        method: "POST",
+        headers,
+      });
+      const data = await res.json();
+      setStatusMessage(data.success ? 'User has been enabled' : 'Failed to enable user');
+    } catch (e) {
+      setStatusMessage('Error enabling user');
+    }
+    setStatusLoading(false);
+    setItsNumber("");
+  };
+
+  const handleDisable = async () => {
+    setStatusLoading(true);
+    setStatusMessage('');
+    try {
+      const adminToken = localStorage.getItem("adminToken");
+      const headers = {
+
+        "Authorization": `Bearer ${adminToken}`,
+        "Content-Type": "application/json",
+      };
+      const res = await fetch(`${apiUrl}/admin/disable/${itsNumber}`, {
+        method: "POST",
+        headers,
+      });
+      const data = await res.json();
+      setStatusMessage(data.success ? 'User has been Disabled' : 'Failed to disable user');
+    } catch (e) {
+      setStatusMessage('Error disabling user');
+    }
+    setStatusLoading(false);
+    setItsNumber("");
+  };
+
+  const handleEnableAll = async () => {
+    if (!window.confirm('Are you sure you want to enable all users?')) return;
+    setStatusLoading(true);
+    setStatusMessage('');
+    try {
+      const adminToken = localStorage.getItem("adminToken");
+      const headers = {
+
+        "Authorization": `Bearer ${adminToken}`,
+        "Content-Type": "application/json",
+      };
+      const res = await fetch(`${apiUrl}/admin/enableAll`, {
+        method: "POST",
+        headers,
+      });
+      const data = await res.json();
+      setStatusMessage(data.success ? 'All Users have been enabled' : 'Failed to enable users');
+    } catch (e) {
+      setStatusMessage('Error enabling users');
+    }
+    setStatusLoading(false);
+    setItsNumber("");
+  };
+
+  const handleDisableAll = async () => {
+    if (!window.confirm('Are you sure you want to disable all users?')) return;
+    setStatusLoading(true);
+    setStatusMessage('');
+    try {
+      const adminToken = localStorage.getItem("adminToken");
+      const headers = {
+
+        "Authorization": `Bearer ${adminToken}`,
+        "Content-Type": "application/json",
+      };
+      const res = await fetch(`${apiUrl}/admin/disableAll`, {
+        method: "POST",
+        headers,
+      });
+      const data = await res.json();
+      setStatusMessage(data.success ? 'All Users have been disabled' : 'Failed to disable users');
+    } catch (e) {
+      setStatusMessage('Error disabling users');
+    }
+    setStatusLoading(false);
+    setItsNumber("");
   };
 
 
@@ -408,6 +519,9 @@ function AdminDashboard() {
             <button onClick={handleCreateUser} className="admin-control-btn">
               Create Users
             </button>
+            <button onClick={handleEnableDisable} className="admin-control-btn">
+              Enable/Disable Users
+            </button>
             {/*<button onClick={handleManageStreams} className="admin-control-btn">
               Manage Streams
             </button>*/}
@@ -428,7 +542,7 @@ function AdminDashboard() {
 
         {showCreateAdminForm && (
             <section className="admin-controls-section">
-              <h2 className="admin-controls-title">Create Admin User</h2>
+            <h2 className="admin-controls-title">Create Admin User</h2>
               <div className="centered-form-wrapper">
                 <div className="admin-create-form-container">
                   <form onSubmit={handleCreateAdminSubmit} className="admin-create-form">
@@ -569,6 +683,80 @@ function AdminDashboard() {
 
                     {statusMessage && (
                         <div className="admin-status-message" style={{ marginTop: "1rem" }}>
+                          {statusMessage}
+                        </div>
+                    )}
+
+                  </form>
+                </div>
+              </div>
+            </section>
+        )}
+
+        {showEnableDisableForm && (
+            <section className="admin-controls-section">
+              <h2 className="admin-controls-title">Enable/Disable Users</h2>
+              <div className="centered-form-wrapper">
+                <div className="admin-create-form-container">
+                  <form
+                      className="admin-active-status-form"
+                      onSubmit={e => {
+                        e.preventDefault();
+                        // Default submit action: Check Status
+                        handleEnable();
+                      }}
+                  >
+                    <div className="admin-form-row">
+                      <label htmlFor="itsNumberInput" style={{ fontWeight: 600 }}>
+                        ITS Number:
+                      </label>
+                      <input
+                          id="itsNumberInput"
+                          type="text"
+                          value={itsNumber}
+                          onChange={e => setItsNumber(e.target.value)}
+                          placeholder="Enter ITS Number"
+                      />
+                    </div>
+
+                    <div className="admin-form-row button-group">
+                      <button
+                          type="button"
+                          onClick={handleEnable}
+                          disabled={!itsNumber || statusLoading}
+                          className="admin-control-btn"
+                      >
+                        Enable User
+                      </button>
+                      <button
+                          type="button"
+                          onClick={handleDisable}
+                          disabled={!itsNumber || statusLoading}
+                          className="admin-control-btn"
+                      >
+                        Disable user
+                      </button>
+                      <button
+                          type="button"
+                          onClick={handleEnableAll}
+                          disabled={statusLoading}
+                          className="admin-control-btn"
+                      >
+                        Enable All Users
+                      </button>
+                      <button
+                          type="button"
+                          onClick={handleDisableAll}
+                          disabled={statusLoading}
+                          className="admin-control-btn"
+                      >
+                        Disable All Users
+                      </button>
+
+                    </div>
+
+                    {statusMessage && (
+                        <div className="admin-status-message" style={{marginTop: "1rem"}}>
                           {statusMessage}
                         </div>
                     )}
