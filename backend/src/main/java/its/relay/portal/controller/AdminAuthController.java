@@ -364,5 +364,65 @@ public class AdminAuthController {
         }
     }
 
+    @PostMapping("/enable/{itsNumber}")
+    public ResponseEntity<Map<String, Object>> enableUser(@PathVariable String itsNumber) {
+        Map<String, Object> response = new HashMap<>();
+        try {
+            firebaseService.enableUser(itsNumber);
+            response.put("success", true);
+            response.put("message", "User Enabled");
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            response.put("success", false);
+            response.put("message", "Error enabling User: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        }
+    }
+
+    @PostMapping("/disable/{itsNumber}")
+    public ResponseEntity<Map<String, Object>> disableUser(@PathVariable String itsNumber) {
+        Map<String, Object> response = new HashMap<>();
+        try {
+            firebaseService.disableUser(itsNumber);
+            response.put("success", true);
+            response.put("message", "User Disabled");
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            response.put("success", false);
+            response.put("message", "Error disabling User: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        }
+    }
+
+    @PostMapping("/enableAll")
+    public ResponseEntity<Map<String, Object>> enableAllUser() {
+        Map<String, Object> response = new HashMap<>();
+        try {
+            firebaseService.enableAllUser();
+            response.put("success", true);
+            response.put("message", "All Users have been enabled");
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            response.put("success", false);
+            response.put("message", "Error enabling users: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        }
+    }
+
+    @PostMapping("/disableAll")
+    public ResponseEntity<Map<String, Object>> disableAllUser() {
+        Map<String, Object> response = new HashMap<>();
+        try {
+            firebaseService.disableAllUser();
+            response.put("success", true);
+            response.put("message", "All Users have been disabled");
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            response.put("success", false);
+            response.put("message", "Error disabling users: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        }
+    }
+
 
 }
