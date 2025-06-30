@@ -99,10 +99,22 @@ public class AuthController {
 
             String itsNumber = claims.getSubject();
 
-            // Check if token is valid in Firebase/database
+            // Check if token is valid in Firebase/database - TODO Check for token expiry
             if (!firebaseService.isTokenValid(itsNumber, token)) {
                 response.put("success", false);
                 response.put("message", "Invalid or expired token");
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+            }
+
+            if (!firebaseService.isValidITSNumber(itsNumber)) {
+                response.put("success", false);
+                response.put("message", "Invalid ITS Number");
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+            }
+
+            if (firebaseService.isUserDisabled(itsNumber)) {
+                response.put("success", false);
+                response.put("message", "ITS Number has been disabled");
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
             }
 

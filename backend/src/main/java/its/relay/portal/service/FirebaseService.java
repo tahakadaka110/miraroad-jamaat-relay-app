@@ -139,7 +139,7 @@ public class FirebaseService {
             if (document.exists()) {
                 String storedToken = document.getString("token");
                 String activeStatus = document.getString("active");
-                return token.equals(storedToken) && "Y".equals(activeStatus) && storedToken != null && !storedToken.isEmpty();
+                return token.equals(storedToken) && "Y".equals(activeStatus) && !storedToken.isEmpty();
             }
 
             return false;
@@ -245,7 +245,7 @@ public class FirebaseService {
 
     public void enableUser(String itsNumber) throws ExecutionException, InterruptedException {
         Map<String, Object> updates = new HashMap<>();
-        updates.put("Enable", "Y");
+        updates.put("enable", "Y");
         firestore.collection("users")
                 .document(itsNumber)
                 .update(updates)
@@ -254,7 +254,7 @@ public class FirebaseService {
 
     public void disableUser(String itsNumber) throws ExecutionException, InterruptedException {
         Map<String, Object> updates = new HashMap<>();
-        updates.put("Enable", "N");
+        updates.put("enable", "N");
         firestore.collection("users")
                 .document(itsNumber)
                 .update(updates)
@@ -271,7 +271,7 @@ public class FirebaseService {
         // Batch update
         for (QueryDocumentSnapshot doc : docs) {
             DocumentReference ref = doc.getReference();
-            batch.update(ref, "Enable", "Y");
+            batch.update(ref, "enable", "Y");
         }
 
         // Commit batch
@@ -290,7 +290,7 @@ public class FirebaseService {
         // Batch update
         for (QueryDocumentSnapshot doc : docs) {
             DocumentReference ref = doc.getReference();
-            batch.update(ref, "Enable", "N");
+            batch.update(ref, "enable", "N");
         }
 
         // Commit batch
@@ -306,7 +306,7 @@ public class FirebaseService {
                     .get()
                     .get();
 
-            return document.exists() && "N".equals(document.getString("Enable"));
+            return document.exists() && "N".equals(document.getString("enable"));
         } catch (InterruptedException | ExecutionException e) {
             logger.error("Error checking user enable status: {}", itsNumber, e);
             return false;

@@ -9,7 +9,8 @@ function AdminDashboard() {
     activeStreams: 0,
     todayLogins: 0,
     activeUsers: 0,
-    systemStatus: "Online"
+    enabledUsers: 0,
+    disabledUsers: 0,
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -496,6 +497,14 @@ function AdminDashboard() {
             <div className="admin-stat-label">Total Users</div>
           </div>
           <div className="admin-stat-card">
+              <div className="admin-stat-number">{stats.enabledUsers}</div>
+              <div className="admin-stat-label">Total Enabled Users</div>
+          </div>
+          <div className="admin-stat-card">
+               <div className="admin-stat-number">{stats.disabledUsers}</div>
+               <div className="admin-stat-label">Total Disabled Users</div>
+          </div>
+          <div className="admin-stat-card">
             <div className="admin-stat-number">{stats.todayLogins}</div>
             <div className="admin-stat-label">Today's Logins</div>
           </div>
@@ -503,7 +512,6 @@ function AdminDashboard() {
              <div className="admin-stat-number">{stats.activeUsers}</div>
              <div className="admin-stat-label">Active Users</div>
           </div>
-
         </section>
 
         {/* Admin Controls Section */}

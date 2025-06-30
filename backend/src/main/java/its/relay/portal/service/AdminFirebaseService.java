@@ -205,6 +205,8 @@ public class AdminFirebaseService {
             // Get active users count (logged in users)
             int activeUsers = 0;
             int todayLogins = 0;
+            int enabledUsers = 0;
+            int disabledUsers = 0;
             Date today = new Date();
             long todayStart = today.getTime() - (today.getTime() % (24 * 60 * 60 * 1000));
 
@@ -219,19 +221,22 @@ public class AdminFirebaseService {
                 if (lastActivity != null && lastActivity.getTime() >= todayStart) {
                     todayLogins++;
                 }
-            }
 
-            // Get admin count
-            ApiFuture<QuerySnapshot> adminsQuery = firestore.collection(ADMINS_COLLECTION).get();
-            QuerySnapshot adminsSnapshot = adminsQuery.get();
-            int totalAdmins = adminsSnapshot.size();
+                String enabled = document.getString("enable");
+                if ("Y".equals(enabled)) {
+                    enabledUsers++;
+                }
+                else if ("N".equals(enabled)) {
+                    disabledUsers++;
+                }
+            }
 
             // Set stats
             stats.put("totalUsers", totalUsers);
             stats.put("activeUsers", activeUsers);
             stats.put("todayLogins", todayLogins);
-            stats.put("totalAdmins", totalAdmins);
-            stats.put("systemStatus", "Online");
+            stats.put("enabledUsers", enabledUsers);
+            stats.put("disabledUsers", disabledUsers);
 
 
         } catch (InterruptedException | ExecutionException e) {
