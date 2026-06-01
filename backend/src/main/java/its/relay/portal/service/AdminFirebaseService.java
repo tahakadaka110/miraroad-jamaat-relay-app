@@ -297,10 +297,12 @@ public class AdminFirebaseService {
      */
     public void createAdmin(String itsNumber, String name, String email, String password) {
         try {
+            logger.info("Creating admin - ITS: {}, Name: {}, Password provided: {}",
+                itsNumber, name, (password != null && !password.isEmpty()));
+
             Map<String, Object> adminData = new HashMap<>();
             adminData.put("itsNumber", itsNumber);
             adminData.put("name", name != null ? name : "");
-            adminData.put("email", email != null ? email : "");
 
             // Hash password using BCrypt before storing
             if (password != null && !password.isEmpty()) {
@@ -312,7 +314,7 @@ public class AdminFirebaseService {
             }
 
             adminData.put("role", "Administrator");
-            adminData.put("active", "N");
+            adminData.put("active", "Y");  // Set active to Y by default
             adminData.put("createdAt", new Date());
             adminData.put("admin", true);
 

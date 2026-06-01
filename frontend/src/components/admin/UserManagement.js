@@ -362,7 +362,7 @@ const UserManagement = ({ apiUrl, getAuthHeaders }) => {
 
   return (
     <div className="user-management">
-      <h2>Manage Users</h2>
+      <h2>Manage Mumineen</h2>
 
       {message.text && (
         <div className={`admin-message ${message.success ? 'admin-message-success' : 'admin-message-error'}`}>
@@ -385,8 +385,8 @@ const UserManagement = ({ apiUrl, getAuthHeaders }) => {
             </div>
           ) : (
             <>
-              <div className="bulk-actions-container">
-                <button className="bulk-action-btn bulk-action-btn-create" onClick={() => setShowCreateForm(true)}>Create User</button>
+              <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
+                <button className="bulk-action-btn bulk-action-btn-create" onClick={() => setShowCreateForm(true)}>Create Mumin</button>
                 <button className="bulk-action-btn bulk-action-btn-create" onClick={() => setShowBulkForm(true)}>Bulk Create</button>
                 <button className="bulk-action-btn bulk-action-btn-enable" onClick={handleEnableAll}>Enable All</button>
                 <button className="bulk-action-btn bulk-action-btn-disable" onClick={handleDisableAll}>Disable All</button>
@@ -538,7 +538,7 @@ const UserManagement = ({ apiUrl, getAuthHeaders }) => {
 
       {showCreateForm && (
         <form onSubmit={handleCreateUser} className="admin-form">
-          <h3>Create User</h3>
+          <h3>Create Mumin</h3>
           <div className="admin-form-group">
             <label className="admin-form-label">ITS Number *</label>
             <input
@@ -621,7 +621,7 @@ const UserManagement = ({ apiUrl, getAuthHeaders }) => {
 
       {showBulkForm && (
         <form onSubmit={handleBulkCreate} className="admin-form">
-          <h3>Bulk Create Users</h3>
+          <h3>Bulk Create Mumineen</h3>
           <div className="admin-form-group">
             <label className="admin-form-label">User Data</label>
             <textarea
@@ -635,7 +635,7 @@ const UserManagement = ({ apiUrl, getAuthHeaders }) => {
             />
           </div>
           <div className="admin-btn-group">
-            <button type="submit" className="admin-btn admin-btn-primary" disabled={loading}>Create Users</button>
+            <button type="submit" className="admin-btn admin-btn-primary" disabled={loading}>Create Mumineen</button>
             <button type="button" className="admin-btn admin-btn-secondary" onClick={() => setShowBulkForm(false)}>Cancel</button>
           </div>
         </form>
@@ -643,7 +643,7 @@ const UserManagement = ({ apiUrl, getAuthHeaders }) => {
 
       {editingUser && (
         <form onSubmit={handleUpdateUser} className="admin-form">
-          <h3>Edit User</h3>
+          <h3>Edit Mumin</h3>
           <div className="admin-form-group">
             <label className="admin-form-label">ITS Number</label>
             <input type="text" className="admin-form-input" value={userForm.itsNumber} disabled />

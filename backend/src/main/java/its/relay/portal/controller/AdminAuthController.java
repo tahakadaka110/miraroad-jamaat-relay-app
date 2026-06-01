@@ -181,9 +181,30 @@ public class AdminAuthController {
             }
 
             String itsNumber = request.get("itsNumber");
+            String name = request.get("name");
+            String password = request.get("password");
+
             if (itsNumber == null || itsNumber.trim().isEmpty()) {
                 response.put("success", false);
                 response.put("message", "ITS Number is required");
+                return ResponseEntity.badRequest().body(response);
+            }
+
+            if (name == null || name.trim().isEmpty()) {
+                response.put("success", false);
+                response.put("message", "Name is required");
+                return ResponseEntity.badRequest().body(response);
+            }
+
+            if (password == null || password.trim().isEmpty()) {
+                response.put("success", false);
+                response.put("message", "Password is required");
+                return ResponseEntity.badRequest().body(response);
+            }
+
+            if (password.length() < 6) {
+                response.put("success", false);
+                response.put("message", "Password must be at least 6 characters long");
                 return ResponseEntity.badRequest().body(response);
             }
 
@@ -193,8 +214,8 @@ public class AdminAuthController {
                 return ResponseEntity.ok(response);
             }
 
-            // Create admin without password - they will need to set one
-            adminFirebaseService.createAdmin(itsNumber, "", "", null);
+            // Create admin with name and password
+            adminFirebaseService.createAdmin(itsNumber, name, "", password);
 
             logger.info("Admin created by {}: {}", adminItsNumber, itsNumber);
             response.put("success", true);

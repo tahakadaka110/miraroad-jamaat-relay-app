@@ -52,8 +52,8 @@
 
 .admin-title-section h1 {
   color: #b28545;
-  font-size: 1.15rem;
-  font-weight: 600;
+  font-size: 1.5rem;
+  font-weight: 700;
   margin: 0;
   display: flex;
   align-items: center;
@@ -183,6 +183,15 @@
   padding: 2.5rem;
 }
 
+/* Section Titles (Manage Users, Manage Groups, etc.) */
+.admin-main-content h2 {
+  color: #b28545;
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0 0 1.5rem 0;
+  letter-spacing: 0.5px;
+}
+
 /* Welcome Section - Hidden */
 .admin-welcome-section {
   display: none;
@@ -302,8 +311,8 @@
 
 .admin-form h3 {
   color: #b28545;
-  font-size: 1.5rem;
-  font-weight: 700;
+  font-size: 1.15rem;
+  font-weight: 600;
   margin: 0 0 1.5rem 0;
   padding-bottom: 0.75rem;
   border-bottom: 2px solid rgba(178, 133, 69, 0.2);
@@ -819,7 +828,7 @@ td .admin-btn {
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(10px);
   border-top: 1px solid rgba(178, 133, 69, 0.15);
-  padding: 1.25rem 2rem;
+  padding: 1.5rem 2rem;
   text-align: center;
   margin-top: auto;
 }
@@ -827,7 +836,7 @@ td .admin-btn {
 .admin-footer p {
   margin: 0;
   color: #8b6f47;
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   font-weight: 500;
 }
 
@@ -1428,12 +1437,51 @@ td .admin-btn {
 .user-management h2,
 .group-management h2,
 .event-management h2,
+.admin-management h2,
 .jamaat-settings h2 {
   color: #b28545;
-  font-size: 1.8rem;
-  font-weight: 700;
+  font-size: 1.3rem;
+  font-weight: 600;
   margin: 0 0 2rem 0;
   padding-bottom: 1rem;
   border-bottom: 2px solid rgba(178, 133, 69, 0.2);
   letter-spacing: 0.5px;
+}
+
+/* Admin Management Specific Styles */
+.admin-management .admin-info-section {
+  margin-top: 2rem;
+}
+
+.admin-management .admin-info-card {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(178, 133, 69, 0.15);
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.admin-management .admin-info-card h3 {
+  color: #b28545;
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0 0 1.2rem 0;
+  letter-spacing: 0.3px;
+}
+
+.admin-management .admin-info-card ul {
+  margin: 0;
+  padding-left: 1.5rem;
+  color: #666;
+  line-height: 1.8;
+}
+
+.admin-management .admin-info-card li {
+  margin-bottom: 0.8rem;
+  font-size: 0.95rem;
+}
+
+.admin-management .admin-info-card li:last-child {
+  margin-bottom: 0;
 }

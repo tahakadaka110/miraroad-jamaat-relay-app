@@ -4,6 +4,7 @@ import DashboardStats from "./components/admin/DashboardStats";
 import UserManagement from "./components/admin/UserManagement";
 import GroupManagement from "./components/admin/GroupManagement";
 import EventManagement from "./components/admin/EventManagement";
+import AdminManagement from "./components/admin/AdminManagement";
 import JamaatSettings from "./components/admin/JamaatSettings";
 import "./AdminDashboard.css";
 
@@ -65,25 +66,31 @@ function AdminDashboard() {
             className={`admin-nav-btn ${activeSection === 'users' ? 'active' : ''}`}
             onClick={() => setActiveSection('users')}
           >
-            Manage Users
+            Mumineen
           </button>
           <button
             className={`admin-nav-btn ${activeSection === 'groups' ? 'active' : ''}`}
             onClick={() => setActiveSection('groups')}
           >
-            Manage Groups
+            Groups
           </button>
           <button
             className={`admin-nav-btn ${activeSection === 'events' ? 'active' : ''}`}
             onClick={() => setActiveSection('events')}
           >
-            Manage Events
+            Events
+          </button>
+          <button
+            className={`admin-nav-btn ${activeSection === 'admins' ? 'active' : ''}`}
+            onClick={() => setActiveSection('admins')}
+          >
+            Admins
           </button>
           <button
             className={`admin-nav-btn ${activeSection === 'settings' ? 'active' : ''}`}
             onClick={() => setActiveSection('settings')}
           >
-            Jamaat Settings
+            Settings
           </button>
         </nav>
       </header>
@@ -100,6 +107,9 @@ function AdminDashboard() {
         )}
         {activeSection === 'events' && (
           <EventManagement apiUrl={apiUrl} getAuthHeaders={getAuthHeaders} />
+        )}
+        {activeSection === 'admins' && (
+          <AdminManagement apiUrl={apiUrl} getAuthHeaders={getAuthHeaders} />
         )}
         {activeSection === 'settings' && (
           <JamaatSettings apiUrl={apiUrl} getAuthHeaders={getAuthHeaders} />
