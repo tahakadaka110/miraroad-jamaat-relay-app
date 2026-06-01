@@ -202,18 +202,3 @@ git checkout -b feature/your-feature
 git commit -m "Add: your feature description"
 git push origin feature/your-feature
 ```
-
-## 📝 License
-
-Proprietary and confidential.
-
-## 📞 Support
-
-- Create an issue in the repository
-- Email: support@yourcompany.com
-
----
-
-**Version:** 1.0.0  
-**Last Updated:** June 2026  
-**Status:** Production Ready ✅
