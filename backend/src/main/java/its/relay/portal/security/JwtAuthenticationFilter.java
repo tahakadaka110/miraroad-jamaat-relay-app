@@ -1,46 +1,47 @@
 package its.relay.portal.security;
 
 import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.security.Keys;
+import io.jsonwebtoken.JwtException;
 import its.relay.portal.service.FirebaseService;
+import its.relay.portal.service.JwtTokenProvider;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.beans.factory.annotation.Value;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import javax.annotation.PostConstruct;
-import javax.crypto.SecretKey;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * JWT authentication filter for API endpoints
+ * Now uses centralized JwtTokenProvider instead of duplicating JWT logic
+ */
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
-    @Value("${jwt.secret.string}")
-    private String jwtSecretString;
+    private static final Logger logger = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
 
-    private SecretKey secretKey;
     private final FirebaseService firebaseService;
+    private final JwtTokenProvider jwtTokenProvider;
 
     // Paths that don't require authentication
     private static final List<String> EXCLUDED_PATHS = Arrays.asList(
-            "/api/login", "/api/admin/login"
+            "/api/v1/login",
+            "/api/v1/admin/login",
+            "/api/v1/jamaat-settings",
+            "/actuator/health",
+            "/actuator/prometheus"
     );
 
-    public JwtAuthenticationFilter(FirebaseService firebaseService) {
+    public JwtAuthenticationFilter(FirebaseService firebaseService, JwtTokenProvider jwtTokenProvider) {
         this.firebaseService = firebaseService;
-    }
-
-    @PostConstruct
-    public void init() {
-        secretKey = Keys.hmacShaKeyFor(jwtSecretString.getBytes(StandardCharsets.UTF_8));
+        this.jwtTokenProvider = jwtTokenProvider;
     }
 
     @Override
@@ -65,14 +66,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String token = authHeader.substring(7);
 
         try {
-            Claims claims = Jwts.parserBuilder()
-                    .setSigningKey(secretKey)
-                    .build()
-                    .parseClaimsJws(token)
-                    .getBody();
-
+            // Use centralized JWT provider for validation
+            Claims claims = jwtTokenProvider.parseAndValidateToken(token);
             String itsNumber = claims.getSubject();
 
+            // Admin tokens don't need Firebase validation
             if (!itsNumber.contains("ADMIN") && !firebaseService.isTokenValid(itsNumber, token)) {
                 sendUnauthorizedResponse(response, "Invalid or expired token");
                 return;
@@ -80,9 +78,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             // Set user context for downstream use
             request.setAttribute("itsNumber", itsNumber);
+            logger.debug("Request authenticated for: {}", itsNumber);
 
-        } catch (Exception e) {
+        } catch (JwtException e) {
+            logger.warn("JWT validation failed: {}", e.getMessage());
             sendUnauthorizedResponse(response, "Invalid or expired token");
+            return;
+        } catch (Exception e) {
+            logger.error("Unexpected error during authentication", e);
+            sendUnauthorizedResponse(response, "Authentication failed");
             return;
         }
 

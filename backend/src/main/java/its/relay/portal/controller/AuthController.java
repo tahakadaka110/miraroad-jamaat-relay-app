@@ -1,80 +1,97 @@
 package its.relay.portal.controller;
 
+import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.security.Keys;
+import its.relay.portal.constants.MessageConstants;
+import its.relay.portal.dto.ApiResponseDTO;
 import its.relay.portal.model.LoginRequest;
-import its.relay.portal.model.BulkUserRequest;
+import its.relay.portal.model.UserValidationResult;
+import its.relay.portal.model.Event;
 import its.relay.portal.service.FirebaseService;
+import its.relay.portal.service.JwtTokenProvider;
+import its.relay.portal.service.AdminFirebaseService;
+import its.relay.portal.service.EventService;
 import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.beans.factory.annotation.Value;
+import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import javax.annotation.PostConstruct;
-import javax.crypto.SecretKey;
-import java.nio.charset.StandardCharsets;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/v1")
 @CrossOrigin(origins = "${cors.allowed.origins:http://localhost:3000}", allowCredentials = "true")
 public class AuthController {
 
-    @Value("${jwt.secret.string}")
-    private String jwtSecretString;
+    private static final Logger logger = LoggerFactory.getLogger(AuthController.class);
 
-    @Value("${jwt.expiry.hours:3}")
-    private int jwtExpiryHours;
-
-    private SecretKey secretKey;
     private final FirebaseService firebaseService;
+    private final JwtTokenProvider jwtTokenProvider;
+    private final AdminFirebaseService adminFirebaseService;
+    private final EventService eventService;
 
-    public AuthController(FirebaseService firebaseService) {
+    public AuthController(FirebaseService firebaseService, JwtTokenProvider jwtTokenProvider, AdminFirebaseService adminFirebaseService, EventService eventService) {
         this.firebaseService = firebaseService;
+        this.jwtTokenProvider = jwtTokenProvider;
+        this.adminFirebaseService = adminFirebaseService;
+        this.eventService = eventService;
     }
 
-    @PostConstruct
-    public void init() {
-        secretKey = Keys.hmacShaKeyFor(jwtSecretString.getBytes(StandardCharsets.UTF_8));
-    }
-
+    /**
+     * User login endpoint with rate limiting
+     * Optimized to use single Firestore query instead of 4 separate queries
+     */
     @PostMapping("/login")
-    public ResponseEntity<Map<String, Object>> login(@RequestBody LoginRequest request) throws Exception {
+    @RateLimiter(name = "login-limiter")
+    public ResponseEntity<Map<String, Object>> login(@Valid @RequestBody LoginRequest request) {
         String itsNumber = request.getItsNumber();
+        logger.info("Login attempt for ITS number: {}", itsNumber);
 
-        if (!firebaseService.isValidITSNumber(itsNumber)) {
-            return ResponseEntity.ok(Map.of("success", false, "message", "Invalid ITS Number"));
+        // Single optimized query replaces 4 separate queries
+        UserValidationResult validation = firebaseService.validateUserForLogin(itsNumber);
+
+        if (!validation.exists()) {
+            logger.warn("Login failed - Invalid ITS number: {}", itsNumber);
+            return ResponseEntity.ok(Map.of("success", false, "message", MessageConstants.AUTH_INVALID_ITS));
         }
 
-        if (firebaseService.isUserDisabled(itsNumber)) {
-            return ResponseEntity.ok(Map.of("success", false, "message", "ITS Number has been disabled"));
+        if (!validation.isEnabled()) {
+            logger.warn("Login failed - Disabled user: {}", itsNumber);
+            return ResponseEntity.ok(Map.of("success", false, "message", MessageConstants.AUTH_USER_DISABLED));
         }
 
-        if (firebaseService.isUserActive(itsNumber)) {
-            return ResponseEntity.ok(Map.of("success", false, "message", "User already logged in on another device"));
+        if (validation.isActive()) {
+            logger.warn("Login failed - User already active: {}", itsNumber);
+            return ResponseEntity.ok(Map.of("success", false, "message", MessageConstants.AUTH_ALREADY_ACTIVE));
         }
 
-        // Create JWT token
-        String token = Jwts.builder()
-                .setSubject(itsNumber)
-                .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + jwtExpiryHours * 60 * 60 * 1000L))
-                .signWith(secretKey)
-                .compact();
+        // Create JWT token using centralized provider
+        String token = jwtTokenProvider.createUserToken(itsNumber);
 
-        firebaseService.saveSession(itsNumber, token);
+        try {
+            firebaseService.saveSession(itsNumber, token);
+            logger.info("Login successful for ITS number: {}", itsNumber);
 
-        Map<String, Object> response = new HashMap<>();
-        response.put("success", true);
-        response.put("token", token);
-        return ResponseEntity.ok(response);
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("token", token);
+            return ResponseEntity.ok(response);
+
+        } catch (Exception e) {
+            logger.error("Error saving session for ITS number: {}", itsNumber, e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("success", false, "message", MessageConstants.AUTH_SESSION_FAILED));
+        }
     }
 
+    /**
+     * Validate JWT token endpoint
+     */
     @PostMapping("/validate")
     public ResponseEntity<Map<String, Object>> validateToken(HttpServletRequest request) {
         Map<String, Object> response = new HashMap<>();
@@ -84,122 +101,85 @@ public class AuthController {
 
             if (authHeader == null || !authHeader.startsWith("Bearer ")) {
                 response.put("success", false);
-                response.put("message", "Missing or invalid Authorization header");
+                response.put("message", MessageConstants.AUTH_MISSING_HEADER);
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
             }
 
             String token = authHeader.substring(7);
 
-            // Parse and validate JWT token
-            Claims claims = Jwts.parserBuilder()
-                    .setSigningKey(secretKey)
-                    .build()
-                    .parseClaimsJws(token)
-                    .getBody();
-
+            // Use centralized JWT provider for validation
+            Claims claims = jwtTokenProvider.parseAndValidateToken(token);
             String itsNumber = claims.getSubject();
 
-            // Check if token is valid in Firebase/database - TODO Check for token expiry
+            // Check if token is valid in Firestore
             if (!firebaseService.isTokenValid(itsNumber, token)) {
                 response.put("success", false);
-                response.put("message", "Invalid or expired token");
+                response.put("message", MessageConstants.AUTH_INVALID_TOKEN);
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
             }
 
-            if (!firebaseService.isValidITSNumber(itsNumber)) {
+            // Use optimized validation
+            UserValidationResult validation = firebaseService.validateUserForLogin(itsNumber);
+
+            if (!validation.exists()) {
                 response.put("success", false);
-                response.put("message", "Invalid ITS Number");
+                response.put("message", MessageConstants.AUTH_INVALID_ITS);
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
             }
 
-            if (firebaseService.isUserDisabled(itsNumber)) {
+            if (!validation.isEnabled()) {
                 response.put("success", false);
-                response.put("message", "ITS Number has been disabled");
+                response.put("message", MessageConstants.AUTH_USER_DISABLED);
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
             }
 
             // Token is valid
             response.put("success", true);
-            response.put("message", "Token is valid");
-
+            response.put("message", MessageConstants.AUTH_TOKEN_VALID);
             return ResponseEntity.ok(response);
 
         } catch (JwtException e) {
-            // JWT parsing failed
+            logger.warn("JWT validation failed: {}", e.getMessage());
             response.put("success", false);
-            response.put("message", "Invalid JWT token: " + e.getMessage());
+            response.put("message", MessageConstants.AUTH_INVALID_TOKEN);
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
 
         } catch (Exception e) {
-            // General error
+            logger.error("Token validation failed", e);
             response.put("success", false);
-            response.put("message", "Token validation failed: " + e.getMessage());
+            response.put("message", MessageConstants.AUTH_VALIDATION_FAILED);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
         }
     }
 
+    /**
+     * Logout endpoint
+     */
     @PostMapping("/logout")
-    public ResponseEntity<Map<String, Object>> logout(@RequestHeader("Authorization") String authHeader) throws Exception {
+    public ResponseEntity<Map<String, Object>> logout(@RequestHeader("Authorization") String authHeader) {
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             String token = authHeader.substring(7);
             try {
-                Claims claims = Jwts.parserBuilder()
-                        .setSigningKey(secretKey)
-                        .build()
-                        .parseClaimsJws(token)
-                        .getBody();
-
+                Claims claims = jwtTokenProvider.parseAndValidateToken(token);
                 String itsNumber = claims.getSubject();
                 firebaseService.invalidateExistingSession(itsNumber);
                 firebaseService.updateUserActivity(itsNumber, false);
+                logger.info("User logged out: {}", itsNumber);
             } catch (Exception e) {
+                logger.warn("Error during logout: {}", e.getMessage());
                 // Token already invalid, still return success
             }
         }
-        return ResponseEntity.ok(Map.of("success", true, "message", "Logged out"));
+        return ResponseEntity.ok(Map.of("success", true, "message", MessageConstants.AUTH_LOGOUT_SUCCESS));
     }
 
-   /* @PostMapping("/bulk-create")
-    public ResponseEntity<Map<String, Object>> bulkCreateUsers(@RequestBody BulkUserRequest request) {
-        Map<String, Object> response = new HashMap<>();
-        Map<String, String> userResults = new HashMap<>();
-
-        try {
-            String[] itsNumbers = request.getItsNumbers().split(",");
-
-            for (String rawIts : itsNumbers) {
-                String itsNumber = rawIts.trim();
-                try {
-                    if (firebaseService.isUserPresent(itsNumber)) {
-                        userResults.put(itsNumber, "User already exists");
-                        continue;
-                    }
-
-                    firebaseService.createUser(itsNumber);
-                    userResults.put(itsNumber, "Created successfully");
-
-                } catch (Exception e) {
-                    userResults.put(itsNumber, "Error: " + e.getMessage());
-                }
-            }
-
-            response.put("success", true);
-            response.put("results", userResults);
-            return ResponseEntity.ok(response);
-
-        } catch (Exception e) {
-            response.put("success", false);
-            response.put("message", "Bulk creation failed: " + e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
-        }
-    }*/
-
+    /**
+     * Get current live stream video ID
+     */
     @GetMapping("/getStream")
     public ResponseEntity<Map<String, Object>> getStream(HttpServletRequest request) {
-        Map<String, Object> response = new HashMap<>();
         try {
             String videoId = firebaseService.getCurrentLiveVideoId();
-            System.out.println(videoId);
 
             if (videoId == null || videoId.isEmpty()) {
                 return ResponseEntity.ok(Map.of("success", true, "videoId", ""));
@@ -208,10 +188,80 @@ public class AuthController {
             return ResponseEntity.ok(Map.of("success", true, "videoId", videoId));
 
         } catch (Exception e) {
+            logger.error("Failed to fetch stream info", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of("success", false, "message", "Failed to fetch stream info"));
+                    .body(Map.of("success", false, "message", MessageConstants.STREAM_FETCH_FAILED));
         }
     }
 
+    /**
+     * Get Jamaat Settings - accessible to both users and admins
+     */
+    @GetMapping("/jamaat-settings")
+    public ResponseEntity<Map<String, Object>> getJamaatSettings() {
+        Map<String, Object> response = new HashMap<>();
 
+        try {
+            Map<String, Object> settings = adminFirebaseService.getJamaatSettings();
+
+            response.put("success", true);
+            response.put("settings", settings);
+            return ResponseEntity.ok(response);
+
+        } catch (Exception e) {
+            logger.error("Error getting jamaat settings", e);
+            response.put("success", false);
+            response.put("message", MessageConstants.SETTINGS_FETCH_FAILED);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        }
+    }
+
+    /**
+     * Get active event details - accessible to authenticated users
+     */
+    @GetMapping("/active-event")
+    public ResponseEntity<Map<String, Object>> getActiveEvent(HttpServletRequest request) {
+        Map<String, Object> response = new HashMap<>();
+
+        try {
+            // Extract user ITS number from JWT token
+            String authHeader = request.getHeader("Authorization");
+
+            if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+                response.put("success", false);
+                response.put("message", MessageConstants.AUTH_MISSING_HEADER);
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+            }
+
+            String token = authHeader.substring(7);
+            Claims claims = jwtTokenProvider.parseAndValidateToken(token);
+            String itsNumber = claims.getSubject();
+
+            // Get active event filtered by user's groups
+            Event activeEvent = eventService.getActiveEventForUser(itsNumber);
+
+            if (activeEvent == null) {
+                response.put("success", true);
+                response.put("event", null);
+                response.put("message", MessageConstants.EVENT_NO_ACTIVE);
+            } else {
+                response.put("success", true);
+                response.put("event", activeEvent);
+            }
+
+            return ResponseEntity.ok(response);
+
+        } catch (JwtException e) {
+            logger.warn("JWT validation failed in getActiveEvent: {}", e.getMessage());
+            response.put("success", false);
+            response.put("message", MessageConstants.AUTH_INVALID_TOKEN);
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+
+        } catch (Exception e) {
+            logger.error("Error getting active event", e);
+            response.put("success", false);
+            response.put("message", MessageConstants.EVENT_CREATION_FAILED);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        }
+    }
 }

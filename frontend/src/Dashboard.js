@@ -1,6 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import YoutubeComponent from "./YoutubeComponent";
+import { useSecurityProtection } from "./hooks/useSecurityProtection";
+import logger from "./utils/logger";
 import "./Dashboard.css";
 import "plyr/dist/plyr.css";
 
@@ -8,7 +10,44 @@ function Dashboard() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [videoId, setVideoId] = useState("");
+  const [activeEvent, setActiveEvent] = useState(null);
   const apiUrl = process.env.REACT_APP_API_BASE_URL;
+  const hasFetchedEvent = useRef(false);
+
+  // Use custom security protection hook
+  useSecurityProtection();
+
+  const fetchActiveEvent = useCallback(async () => {
+    // Prevent double-fetch in React StrictMode
+    if (hasFetchedEvent.current) return;
+    hasFetchedEvent.current = true;
+
+    const token = localStorage.getItem("token");
+    try {
+      const res = await fetch(`${apiUrl}/active-event`, {
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      });
+
+      const data = await res.json();
+
+      if (data.success && data.event) {
+        setActiveEvent(data.event);
+        setVideoId(data.event.videoId);
+        logger.log("Active event fetched:", data.event);
+      } else {
+        setActiveEvent(null);
+        setVideoId("");
+        logger.log("No active event");
+      }
+
+    } catch (error) {
+      logger.error("Error fetching active event:", error);
+    }
+  }, [apiUrl]);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -32,19 +71,19 @@ function Dashboard() {
 
         if (!response.ok || !data.success) {
           // Token is invalid, redirect to login
-          console.error("Token validation failed:", data.message);
+          logger.error("Token validation failed:", data.message);
           localStorage.removeItem("token");
           navigate("/");
           return;
         }
 
         // Token is valid, proceed with loading
-        console.log("Token validation successful:", data.message);
+        logger.log("Token validation successful");
         setLoading(false);
-        fetchVideoId();
-        
+        fetchActiveEvent();
+
       } catch (error) {
-        console.error("Token validation failed:", error);
+        logger.error("Token validation failed:", error);
         // On validation error, redirect to login
         localStorage.removeItem("token");
         navigate("/");
@@ -52,105 +91,7 @@ function Dashboard() {
     };
 
     validateToken();
-
-    // Enhanced right-click protection
-    const disableContextMenu = (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      return false;
-    };
-
-    // Enhanced keyboard shortcuts protection
-    const disableShortcuts = (e) => {
-      // F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+Shift+C, Ctrl+U, Ctrl+S, Ctrl+A, Ctrl+P
-      if (
-        e.key === "F12" ||
-        (e.ctrlKey && e.shiftKey && ["I", "J", "C", "K"].includes(e.key.toUpperCase())) ||
-        (e.ctrlKey && ["U", "S", "A", "P", "F"].includes(e.key.toUpperCase())) ||
-        (e.altKey && ["F4", "Tab"].includes(e.key)) ||
-        e.key === "F5" ||
-        (e.ctrlKey && e.key === "r") ||
-        (e.ctrlKey && e.key === "R")
-      ) {
-        e.preventDefault();
-        e.stopPropagation();
-        return false;
-      }
-    };
-
-    // Disable text selection
-    const disableSelection = (e) => {
-      if (e.ctrlKey && e.key === "a") {
-        e.preventDefault();
-        return false;
-      }
-    };
-
-    // Disable drag and drop
-    const disableDragDrop = (e) => {
-      e.preventDefault();
-      return false;
-    };
-
-    // Add event listeners
-    document.addEventListener("contextmenu", disableContextMenu, true);
-    document.addEventListener("keydown", disableShortcuts, true);
-    document.addEventListener("keydown", disableSelection, true);
-    document.addEventListener("selectstart", disableSelection, true);
-    document.addEventListener("dragstart", disableDragDrop, true);
-    document.addEventListener("drop", disableDragDrop, true);
-
-    // Disable developer tools detection
-    const devtools = {
-      open: false,
-      orientation: null
-    };
-
-    async function fetchVideoId() {
-      const token = localStorage.getItem("token");
-      const res = await fetch(`${apiUrl}/getStream`, {
-        method: "GET",
-        headers: {
-          "Authorization": `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-      });
-
-
-      const data = await res.json();
-      setVideoId(data.videoId);
-
-    }
-
-
-
-    setInterval(() => {
-      if (window.outerHeight - window.innerHeight > 160 || window.outerWidth - window.innerWidth > 160) {
-        if (!devtools.open) {
-          devtools.open = true;
-          console.clear();
-          console.log("Developer tools detected!");
-        }
-      } else {
-        devtools.open = false;
-      }
-    }, 500);
-
-    // Disable console
-    if (typeof console !== "undefined") {
-      console.log = console.warn = console.error = console.info = console.debug = console.trace = () => {};
-    }
-
-    // Cleanup on unmount
-    return () => {
-      document.removeEventListener("contextmenu", disableContextMenu, true);
-      document.removeEventListener("keydown", disableShortcuts, true);
-      document.removeEventListener("keydown", disableSelection, true);
-      document.removeEventListener("selectstart", disableSelection, true);
-      document.removeEventListener("dragstart", disableDragDrop, true);
-      document.removeEventListener("drop", disableDragDrop, true);
-    };
-  }, [navigate]);
+  }, [navigate, apiUrl, fetchActiveEvent]);
 
   const handleLogout = async () => {
     const token = localStorage.getItem("token");
@@ -171,7 +112,7 @@ function Dashboard() {
       localStorage.removeItem("token");
       navigate("/");
     } catch (error) {
-      console.error("Logout failed:", error);
+      logger.error("Logout failed:", error);
       alert("Logout failed. Try again.");
     }
   };
@@ -184,14 +125,15 @@ function Dashboard() {
       <header className="dashboard-header">
         <div className="header-content">
           <div className="logo-section">
-            <div className="logo-wrapper">
-              <img 
-                src="./ashara_Mubaraka_Logo.jpg" 
-                alt="Mira Road Jamaat Logo" 
-                className="logo-image"
-              />
-              
-            </div>
+            {activeEvent && activeEvent.logoBase64 && (
+              <div className="logo-wrapper">
+                <img
+                  src={activeEvent.logoBase64}
+                  alt="Logo"
+                  className="logo-image"
+                />
+              </div>
+            )}
             <h1 className="company-name">Waaz Relay Dashboard</h1>
           </div>
           {/* Desktop logout button */}
@@ -204,9 +146,39 @@ function Dashboard() {
       {/* Main Content */}
       <main className="dashboard-main">
         <div className="video-section">
-          <h2 className="video-title">Live Stream</h2>
+          {/* Event Details */}
+          {activeEvent && (
+            <div className="event-info-card">
+              <h2 className="event-info-title">
+                {activeEvent.title}
+              </h2>
+              {activeEvent.description && (
+                <p className="event-info-description">
+                  {activeEvent.description}
+                </p>
+              )}
+            </div>
+          )}
+
           <div className="video-container">
-            {videoId ? <YoutubeComponent videoId={videoId} /> : <p>Loading video...</p>}
+            {videoId ? (
+              <YoutubeComponent videoId={videoId} />
+            ) : (
+              <div style={{
+                padding: '3rem 2rem',
+                textAlign: 'center',
+                background: 'rgba(0, 0, 0, 0.05)',
+                borderRadius: '8px',
+                color: '#666'
+              }}>
+                <p style={{ fontSize: '1.1rem', margin: 0 }}>
+                  No live stream currently available.
+                </p>
+                <p style={{ fontSize: '0.9rem', marginTop: '0.5rem', color: '#999' }}>
+                  Please check back later.
+                </p>
+              </div>
+            )}
             {/* Enhanced overlay for security */}
             <div
               className="iframe-overlay"
@@ -240,7 +212,7 @@ function Dashboard() {
             />
           </div>
         </div>
-        
+
         {/* Mobile logout section - only visible on mobile */}
         <div className="mobile-logout-section">
           <button className="mobile-logout-btn" onClick={handleLogout}>
@@ -251,7 +223,7 @@ function Dashboard() {
 
       {/* Footer */}
       <footer className="dashboard-footer">
-        <p>© 2025 Mira Road Jamaat , Umoor Dakheliyah. All rights reserved.</p>
+        <p>{process.env.REACT_APP_FOOTER_TEXT || "© 2026 Umoor Dakheliyah. All rights reserved."}</p>
       </footer>
     </div>
   );

@@ -4,6 +4,13 @@ import com.google.api.core.ApiFuture;
 import com.google.cloud.firestore.DocumentSnapshot;
 import com.google.cloud.firestore.Firestore;
 import com.google.cloud.firestore.WriteResult;
+import com.google.cloud.firestore.WriteBatch;
+import com.google.cloud.firestore.QuerySnapshot;
+import com.google.cloud.firestore.QueryDocumentSnapshot;
+import com.google.cloud.firestore.DocumentReference;
+import its.relay.portal.constants.FirestoreConstants;
+import its.relay.portal.constants.StatusConstants;
+import its.relay.portal.model.UserValidationResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -13,21 +20,12 @@ import java.util.concurrent.ExecutionException;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
-
-
-import com.google.cloud.firestore.WriteBatch;
-import com.google.cloud.firestore.QuerySnapshot;
-import com.google.cloud.firestore.QueryDocumentSnapshot;
-import com.google.cloud.firestore.DocumentReference;
-
-
-
+import java.util.ArrayList;
 
 @Service
 public class FirebaseService {
 
     private static final Logger logger = LoggerFactory.getLogger(FirebaseService.class);
-    private static final String USERS_COLLECTION = "users";
 
     private final Firestore firestore;
 
@@ -35,10 +33,38 @@ public class FirebaseService {
         this.firestore = firestore;
     }
 
+    /**
+     * Optimized method to validate user for login with single Firestore query
+     * Replaces 3 separate queries (isValidITSNumber, isUserDisabled, isUserActive)
+     * Performance improvement: 4 queries → 1 query = 75% reduction
+     */
+    public UserValidationResult validateUserForLogin(String itsNumber) {
+        try {
+            DocumentSnapshot document = firestore
+                    .collection(FirestoreConstants.COLLECTION_USERS)
+                    .document(itsNumber)
+                    .get()
+                    .get();
+
+            if (!document.exists()) {
+                return new UserValidationResult(false, false, false, null);
+            }
+
+            boolean enabled = StatusConstants.ENABLED.equals(document.getString(FirestoreConstants.FIELD_ENABLED));
+            boolean active = StatusConstants.ENABLED.equals(document.getString(FirestoreConstants.FIELD_ACTIVE));
+
+            return new UserValidationResult(true, enabled, active, document);
+
+        } catch (InterruptedException | ExecutionException e) {
+            logger.error("Error validating user for login: {}", itsNumber, e);
+            return new UserValidationResult(false, false, false, null);
+        }
+    }
+
     public boolean isValidITSNumber(String itsNumber) {
         try {
             ApiFuture<DocumentSnapshot> future = firestore
-                    .collection(USERS_COLLECTION)
+                    .collection(FirestoreConstants.COLLECTION_USERS)
                     .document(itsNumber)
                     .get();
 
@@ -53,12 +79,12 @@ public class FirebaseService {
 
     public boolean isUserActive(String itsNumber) {
         try {
-            DocumentSnapshot document = firestore.collection(USERS_COLLECTION)
+            DocumentSnapshot document = firestore.collection(FirestoreConstants.COLLECTION_USERS)
                     .document(itsNumber)
                     .get()
                     .get();
 
-            return document.exists() && "Y".equals(document.getString("active"));
+            return document.exists() && StatusConstants.ENABLED.equals(document.getString(FirestoreConstants.FIELD_ACTIVE));
         } catch (InterruptedException | ExecutionException e) {
             logger.error("Error checking user activity status: {}", itsNumber, e);
             return false;
@@ -68,11 +94,11 @@ public class FirebaseService {
     public void updateUserActivity(String itsNumber, boolean active) {
         try {
             Map<String, Object> updates = Map.of(
-                    "active", active ? "Y" : "N",
-                    "lastActivity", new Date()
+                    FirestoreConstants.FIELD_ACTIVE, active ? StatusConstants.ENABLED : StatusConstants.DISABLED,
+                    FirestoreConstants.FIELD_LAST_ACTIVITY, new Date()
             );
 
-            firestore.collection(USERS_COLLECTION)
+            firestore.collection(FirestoreConstants.COLLECTION_USERS)
                     .document(itsNumber)
                     .update(updates)
                     .get();
@@ -86,13 +112,13 @@ public class FirebaseService {
     public void saveSession(String itsNumber, String token) {
         try {
             Map<String, Object> sessionData = Map.of(
-                    "token", token,
-                    "active", "Y",
-                    "lastActivity", new Date()
+                    FirestoreConstants.FIELD_TOKEN, token,
+                    FirestoreConstants.FIELD_ACTIVE, StatusConstants.ENABLED,
+                    FirestoreConstants.FIELD_LAST_ACTIVITY, new Date()
             );
 
             ApiFuture<WriteResult> future = firestore
-                    .collection(USERS_COLLECTION)
+                    .collection(FirestoreConstants.COLLECTION_USERS)
                     .document(itsNumber)
                     .update(sessionData);
 
@@ -108,13 +134,13 @@ public class FirebaseService {
     public void invalidateExistingSession(String itsNumber) {
         try {
             Map<String, Object> updates = Map.of(
-                    "token", "",
-                    "active", "N",
-                    "lastActivity", new Date()
+                    FirestoreConstants.FIELD_TOKEN, "",
+                    FirestoreConstants.FIELD_ACTIVE, StatusConstants.DISABLED,
+                    FirestoreConstants.FIELD_LAST_ACTIVITY, new Date()
             );
 
             ApiFuture<WriteResult> future = firestore
-                    .collection(USERS_COLLECTION)
+                    .collection(FirestoreConstants.COLLECTION_USERS)
                     .document(itsNumber)
                     .update(updates);
 
@@ -130,16 +156,16 @@ public class FirebaseService {
     public boolean isTokenValid(String itsNumber, String token) {
         try {
             ApiFuture<DocumentSnapshot> future = firestore
-                    .collection(USERS_COLLECTION)
+                    .collection(FirestoreConstants.COLLECTION_USERS)
                     .document(itsNumber)
                     .get();
 
             DocumentSnapshot document = future.get();
 
             if (document.exists()) {
-                String storedToken = document.getString("token");
-                String activeStatus = document.getString("active");
-                return token.equals(storedToken) && "Y".equals(activeStatus) && !storedToken.isEmpty();
+                String storedToken = document.getString(FirestoreConstants.FIELD_TOKEN);
+                String activeStatus = document.getString(FirestoreConstants.FIELD_ACTIVE);
+                return token.equals(storedToken) && StatusConstants.ENABLED.equals(activeStatus) && !storedToken.isEmpty();
             }
 
             return false;
@@ -153,26 +179,33 @@ public class FirebaseService {
     public boolean isUserPresent(String itsNumber) {
         try {
             ApiFuture<DocumentSnapshot> future = firestore
-                    .collection(USERS_COLLECTION)
+                    .collection(FirestoreConstants.COLLECTION_USERS)
                     .document(itsNumber)
                     .get();
 
             DocumentSnapshot document = future.get();
             return document.exists();
-        } catch (Exception e) {
-            e.printStackTrace();
-            return false; // Or throw a custom exception if preferred
+        } catch (InterruptedException | ExecutionException e) {
+            logger.error("Error checking if user exists: {}", itsNumber, e);
+            return false;
         }
     }
 
     public void createUser(String itsNumber, String name, String phone) {
+        createUser(itsNumber, name, phone, null);
+    }
+
+    public void createUser(String itsNumber, String name, String phone, List<String> groups) {
         Map<String, Object> userData = new HashMap<>();
         userData.put("itsNumber", itsNumber);
         userData.put("name", name);
         userData.put("phone", phone);
-        userData.put("active", "N");
+        userData.put(FirestoreConstants.FIELD_ENABLED, StatusConstants.ENABLED);
+        userData.put(FirestoreConstants.FIELD_ACTIVE, StatusConstants.DISABLED);
+        userData.put("groups", groups != null && !groups.isEmpty() ? groups : new ArrayList<>());
+        userData.put("updatedAt", new Date());
         try {
-            firestore.collection("users").document(itsNumber).set(userData).get();
+            firestore.collection(FirestoreConstants.COLLECTION_USERS).document(itsNumber).set(userData).get();
         } catch (InterruptedException | ExecutionException e) {
             logger.error("Error creating user: {}", itsNumber, e);
             throw new RuntimeException("Failed to create user: " + itsNumber, e);
@@ -181,18 +214,17 @@ public class FirebaseService {
 
 
     public Map<String, Object> getUserStatus(String itsNumber) throws ExecutionException, InterruptedException {
-        DocumentSnapshot doc = firestore.collection("users")
+        DocumentSnapshot doc = firestore.collection(FirestoreConstants.COLLECTION_USERS)
                 .document(itsNumber)
                 .get()
                 .get();
 
         if (!doc.exists()) return null;
 
-        // Extract the 'active' field with fallback to "N" if missing
-        String activeStatus = doc.getString("active");
-        //System.out.println(activeStatus);
+        // Extract the 'active' field with fallback to StatusConstants.DISABLED if missing
+        String activeStatus = doc.getString(FirestoreConstants.FIELD_ACTIVE);
         Map<String, Object> statusMap = new HashMap<>();
-        statusMap.put("active", activeStatus != null ? activeStatus : "N");
+        statusMap.put(FirestoreConstants.FIELD_ACTIVE, activeStatus != null ? activeStatus : StatusConstants.DISABLED);
 
         return statusMap;
     }
@@ -200,8 +232,8 @@ public class FirebaseService {
 
     public void resetUserStatus(String itsNumber) throws ExecutionException, InterruptedException {
         Map<String, Object> updates = new HashMap<>();
-        updates.put("active", "N");
-        firestore.collection("users")
+        updates.put(FirestoreConstants.FIELD_ACTIVE, StatusConstants.DISABLED);
+        firestore.collection(FirestoreConstants.COLLECTION_USERS)
                 .document(itsNumber)
                 .update(updates)
                 .get();
@@ -211,13 +243,13 @@ public class FirebaseService {
         WriteBatch batch = firestore.batch();
 
         // Get all users
-        ApiFuture<QuerySnapshot> future = firestore.collection("users").get();
+        ApiFuture<QuerySnapshot> future = firestore.collection(FirestoreConstants.COLLECTION_USERS).get();
         List<QueryDocumentSnapshot> docs = future.get().getDocuments();
 
         // Batch update
         for (QueryDocumentSnapshot doc : docs) {
             DocumentReference ref = doc.getReference();
-            batch.update(ref, "active", "N");
+            batch.update(ref, FirestoreConstants.FIELD_ACTIVE, StatusConstants.DISABLED);
         }
 
         // Commit batch
@@ -245,8 +277,8 @@ public class FirebaseService {
 
     public void enableUser(String itsNumber) throws ExecutionException, InterruptedException {
         Map<String, Object> updates = new HashMap<>();
-        updates.put("enable", "Y");
-        firestore.collection("users")
+        updates.put(FirestoreConstants.FIELD_ENABLED, StatusConstants.ENABLED);
+        firestore.collection(FirestoreConstants.COLLECTION_USERS)
                 .document(itsNumber)
                 .update(updates)
                 .get();
@@ -254,8 +286,8 @@ public class FirebaseService {
 
     public void disableUser(String itsNumber) throws ExecutionException, InterruptedException {
         Map<String, Object> updates = new HashMap<>();
-        updates.put("enable", "N");
-        firestore.collection("users")
+        updates.put(FirestoreConstants.FIELD_ENABLED, StatusConstants.DISABLED);
+        firestore.collection(FirestoreConstants.COLLECTION_USERS)
                 .document(itsNumber)
                 .update(updates)
                 .get();
@@ -265,13 +297,13 @@ public class FirebaseService {
         WriteBatch batch = firestore.batch();
 
         // Get all users
-        ApiFuture<QuerySnapshot> future = firestore.collection("users").get();
+        ApiFuture<QuerySnapshot> future = firestore.collection(FirestoreConstants.COLLECTION_USERS).get();
         List<QueryDocumentSnapshot> docs = future.get().getDocuments();
 
         // Batch update
         for (QueryDocumentSnapshot doc : docs) {
             DocumentReference ref = doc.getReference();
-            batch.update(ref, "enable", "Y");
+            batch.update(ref, FirestoreConstants.FIELD_ENABLED, StatusConstants.ENABLED);
         }
 
         // Commit batch
@@ -284,13 +316,13 @@ public class FirebaseService {
         WriteBatch batch = firestore.batch();
 
         // Get all users
-        ApiFuture<QuerySnapshot> future = firestore.collection("users").get();
+        ApiFuture<QuerySnapshot> future = firestore.collection(FirestoreConstants.COLLECTION_USERS).get();
         List<QueryDocumentSnapshot> docs = future.get().getDocuments();
 
         // Batch update
         for (QueryDocumentSnapshot doc : docs) {
             DocumentReference ref = doc.getReference();
-            batch.update(ref, "enable", "N");
+            batch.update(ref, FirestoreConstants.FIELD_ENABLED, StatusConstants.DISABLED);
         }
 
         // Commit batch
@@ -301,15 +333,75 @@ public class FirebaseService {
 
     public boolean isUserDisabled(String itsNumber) {
         try {
-            DocumentSnapshot document = firestore.collection(USERS_COLLECTION)
+            DocumentSnapshot document = firestore.collection(FirestoreConstants.COLLECTION_USERS)
                     .document(itsNumber)
                     .get()
                     .get();
 
-            return document.exists() && "N".equals(document.getString("enable"));
+            return document.exists() && StatusConstants.DISABLED.equals(document.getString(FirestoreConstants.FIELD_ENABLED));
         } catch (InterruptedException | ExecutionException e) {
             logger.error("Error checking user enable status: {}", itsNumber, e);
             return false;
         }
+    }
+
+    public List<Map<String, Object>> getAllUsers() throws ExecutionException, InterruptedException {
+        ApiFuture<QuerySnapshot> future = firestore.collection(FirestoreConstants.COLLECTION_USERS).get();
+        List<QueryDocumentSnapshot> docs = future.get().getDocuments();
+
+        List<Map<String, Object>> users = new java.util.ArrayList<>();
+        for (QueryDocumentSnapshot doc : docs) {
+            Map<String, Object> userData = new HashMap<>();
+            userData.put("itsNumber", doc.getId());
+            userData.put("name", doc.getString("name"));
+            userData.put("phone", doc.getString("phone"));
+            userData.put(FirestoreConstants.FIELD_ENABLED, doc.getString(FirestoreConstants.FIELD_ENABLED));
+            userData.put(FirestoreConstants.FIELD_ACTIVE, doc.getString(FirestoreConstants.FIELD_ACTIVE));
+            userData.put("groups", doc.get("groups"));
+            userData.put("lastActivity", doc.getDate("lastActivity"));
+            users.add(userData);
+        }
+
+        return users;
+    }
+
+    public Map<String, Object> getUserById(String itsNumber) throws ExecutionException, InterruptedException {
+        DocumentSnapshot doc = firestore.collection(FirestoreConstants.COLLECTION_USERS)
+                .document(itsNumber)
+                .get()
+                .get();
+
+        if (!doc.exists()) return null;
+
+        Map<String, Object> userData = new HashMap<>();
+        userData.put("itsNumber", doc.getId());
+        userData.put("name", doc.getString("name"));
+        userData.put("phone", doc.getString("phone"));
+        userData.put(FirestoreConstants.FIELD_ENABLED, doc.getString(FirestoreConstants.FIELD_ENABLED));
+        userData.put(FirestoreConstants.FIELD_ACTIVE, doc.getString(FirestoreConstants.FIELD_ACTIVE));
+        userData.put("groups", doc.get("groups"));
+        userData.put("lastActivity", doc.getDate("lastActivity"));
+
+        return userData;
+    }
+
+    public void updateUser(String itsNumber, Map<String, Object> updates) throws ExecutionException, InterruptedException {
+        updates.put("updatedAt", new Date());
+
+        firestore.collection(FirestoreConstants.COLLECTION_USERS)
+                .document(itsNumber)
+                .update(updates)
+                .get();
+
+        logger.info("User updated: {}", itsNumber);
+    }
+
+    public void deleteUser(String itsNumber) throws ExecutionException, InterruptedException {
+        firestore.collection(FirestoreConstants.COLLECTION_USERS)
+                .document(itsNumber)
+                .delete()
+                .get();
+
+        logger.info("User deleted: {}", itsNumber);
     }
 }

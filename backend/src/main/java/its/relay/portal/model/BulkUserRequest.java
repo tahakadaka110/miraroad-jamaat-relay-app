@@ -10,6 +10,7 @@ public class BulkUserRequest {
 
 
     private String bulkUserData;
+    private List<String> groups;  // Group IDs to assign to all users
 
     public String getItsNumbers() {
         return itsNumbers;
@@ -41,5 +42,13 @@ public class BulkUserRequest {
 
     public void setBulkUserData(String bulkUserData) {
         this.bulkUserData = bulkUserData;
+    }
+
+    public List<String> getGroups() {
+        return groups;
+    }
+
+    public void setGroups(List<String> groups) {
+        this.groups = groups;
     }
 }

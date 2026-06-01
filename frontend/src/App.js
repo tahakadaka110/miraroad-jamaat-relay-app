@@ -31,7 +31,7 @@ function App() {
             </ProtectedRoute>
           }
         />
-        
+
         {/* Admin routes */}
         <Route path="/admin" element={<AdminLogin />} />
         <Route
@@ -42,7 +42,7 @@ function App() {
             </AdminProtectedRoute>
           }
         />
-        
+
         {/* Redirect any unmatched route to login */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

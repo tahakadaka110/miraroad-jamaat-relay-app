@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import logger from "./utils/logger";
 import "./Login.css";
 
 function Login() {
@@ -9,11 +10,10 @@ function Login() {
   const navigate = useNavigate();
   const apiUrl = process.env.REACT_APP_API_BASE_URL;
 
-  // Check if user is already authenticated on component mount
+  // Check if user is already authenticated
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (token) {
-      // User is already authenticated, redirect to dashboard
       navigate("/dashboard", { replace: true });
     }
   }, [navigate]);
@@ -43,7 +43,7 @@ function Login() {
         setError(data.message || "Login failed.");
       }
     } catch (err) {
-      console.error("Login error:", err);
+      logger.error("Login error:", err);
       setError("Login failed. Please try again.");
     } finally {
       setLoading(false);
@@ -53,7 +53,8 @@ function Login() {
   return (
     <div className="login-container">
       <div className="login-box">
-        <h3 className="login-title">Mira Road Jamaat Relay ITS Login</h3>
+        <h3 className="login-title">Relay Portal</h3>
+        <p className="login-subtitle">ITS Login</p>
         <form onSubmit={handleSubmit}>
           <input
             type="text"
@@ -64,7 +65,7 @@ function Login() {
           />
           <div className="button-group">
             <button type="submit" className="btn-primary" disabled={loading || !itsNumber.trim()}>
-              {loading ? "Logging in..." : "Login Miqaat"}
+              {loading ? "Logging in..." : "Login"}
             </button>
           </div>
           {loading && <div className="spinner"></div>}

@@ -9,6 +9,9 @@ import com.google.cloud.firestore.WriteResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import its.relay.portal.constants.FirestoreConstants;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
@@ -21,22 +24,30 @@ import java.util.concurrent.ExecutionException;
 public class AdminFirebaseService {
 
     private static final Logger logger = LoggerFactory.getLogger(AdminFirebaseService.class);
-    private static final String ADMINS_COLLECTION = "admins";
-    private static final String USERS_COLLECTION = "users";
-
-    @Value("${admin.default.password:admin123}")
-    private String defaultAdminPassword;
 
     private final Firestore firestore;
+    private final PasswordEncoder passwordEncoder;
+
+    @Value("${superadmin.its.number}")
+    private String superAdminItsNumber;
+
+    @Value("${superadmin.password}")
+    private String superAdminPassword;
 
     public AdminFirebaseService(Firestore firestore) {
         this.firestore = firestore;
+        this.passwordEncoder = new BCryptPasswordEncoder();
     }
 
     public boolean isValidAdmin(String itsNumber) {
+        // Check if it's the super admin
+        if (superAdminItsNumber.equals(itsNumber)) {
+            return true;
+        }
+
         try {
             ApiFuture<DocumentSnapshot> future = firestore
-                    .collection(ADMINS_COLLECTION)
+                    .collection(FirestoreConstants.COLLECTION_ADMINS)
                     .document(itsNumber)
                     .get();
 
@@ -49,22 +60,34 @@ public class AdminFirebaseService {
         }
     }
 
+    /**
+     * Validate admin password using BCrypt
+     * SECURITY: Passwords are hashed using BCrypt, never stored in plain text
+     * Super admin credentials are validated from application.properties
+     */
     public boolean validateAdminPassword(String itsNumber, String password) {
+        // Check if it's the super admin
+        if (superAdminItsNumber.equals(itsNumber)) {
+            return superAdminPassword.equals(password);
+        }
+
         try {
             ApiFuture<DocumentSnapshot> future = firestore
-                    .collection(ADMINS_COLLECTION)
+                    .collection(FirestoreConstants.COLLECTION_ADMINS)
                     .document(itsNumber)
                     .get();
 
             DocumentSnapshot document = future.get();
 
             if (document.exists()) {
-                String storedPassword = document.getString("password");
-                // If no password is set, use default password
-                if (storedPassword == null || storedPassword.isEmpty()) {
-                    storedPassword = defaultAdminPassword;
+                String passwordHash = document.getString("passwordHash");
+
+                if (passwordHash == null || passwordHash.isEmpty()) {
+                    logger.warn("Admin {} has no password hash set", itsNumber);
+                    return false;
                 }
-                return password.equals(storedPassword);
+
+                return passwordEncoder.matches(password, passwordHash);
             }
             return false;
 
@@ -76,7 +99,7 @@ public class AdminFirebaseService {
 
     public boolean isAdminActive(String itsNumber) {
         try {
-            DocumentSnapshot document = firestore.collection(ADMINS_COLLECTION)
+            DocumentSnapshot document = firestore.collection(FirestoreConstants.COLLECTION_ADMINS)
                     .document(itsNumber)
                     .get()
                     .get();
@@ -89,6 +112,12 @@ public class AdminFirebaseService {
     }
 
     public void saveAdminSession(String itsNumber, String token) {
+        // Super admin doesn't need session in Firestore
+        if (superAdminItsNumber.equals(itsNumber)) {
+            logger.info("Super admin session created (in-memory only)");
+            return;
+        }
+
         try {
             Map<String, Object> sessionData = new HashMap<>();
             sessionData.put("token", token);
@@ -97,7 +126,7 @@ public class AdminFirebaseService {
             sessionData.put("lastLogin", new Date());
 
             ApiFuture<WriteResult> future = firestore
-                    .collection(ADMINS_COLLECTION)
+                    .collection(FirestoreConstants.COLLECTION_ADMINS)
                     .document(itsNumber)
                     .update(sessionData);
 
@@ -113,7 +142,7 @@ public class AdminFirebaseService {
     public boolean isAdminTokenValid(String itsNumber, String token) {
         try {
             ApiFuture<DocumentSnapshot> future = firestore
-                    .collection(ADMINS_COLLECTION)
+                    .collection(FirestoreConstants.COLLECTION_ADMINS)
                     .document(itsNumber)
                     .get();
 
@@ -142,7 +171,7 @@ public class AdminFirebaseService {
             updates.put("lastActivity", new Date());
 
             ApiFuture<WriteResult> future = firestore
-                    .collection(ADMINS_COLLECTION)
+                    .collection(FirestoreConstants.COLLECTION_ADMINS)
                     .document(itsNumber)
                     .update(updates);
 
@@ -156,9 +185,19 @@ public class AdminFirebaseService {
     }
 
     public Map<String, Object> getAdminProfile(String itsNumber) {
+        // Return super admin profile
+        if (superAdminItsNumber.equals(itsNumber)) {
+            Map<String, Object> profile = new HashMap<>();
+            profile.put("itsNumber", itsNumber);
+            profile.put("name", "Super Administrator");
+            profile.put("role", "Super Admin");
+            profile.put("email", "superadmin@relay.portal");
+            return profile;
+        }
+
         try {
             ApiFuture<DocumentSnapshot> future = firestore
-                    .collection(ADMINS_COLLECTION)
+                    .collection(FirestoreConstants.COLLECTION_ADMINS)
                     .document(itsNumber)
                     .get();
 
@@ -198,7 +237,7 @@ public class AdminFirebaseService {
 
         try {
             // Get total users count
-            ApiFuture<QuerySnapshot> usersQuery = firestore.collection(USERS_COLLECTION).get();
+            ApiFuture<QuerySnapshot> usersQuery = firestore.collection(FirestoreConstants.COLLECTION_USERS).get();
             QuerySnapshot usersSnapshot = usersQuery.get();
             int totalUsers = usersSnapshot.size();
 
@@ -252,19 +291,32 @@ public class AdminFirebaseService {
         return stats;
     }
 
+    /**
+     * Create admin with BCrypt password hashing
+     * SECURITY: Password is hashed before storage
+     */
     public void createAdmin(String itsNumber, String name, String email, String password) {
         try {
             Map<String, Object> adminData = new HashMap<>();
             adminData.put("itsNumber", itsNumber);
-            /*adminData.put("name", name);
-            adminData.put("email", email);
-            adminData.put("password", password != null ? password : defaultAdminPassword);*/
+            adminData.put("name", name != null ? name : "");
+            adminData.put("email", email != null ? email : "");
+
+            // Hash password using BCrypt before storing
+            if (password != null && !password.isEmpty()) {
+                String passwordHash = passwordEncoder.encode(password);
+                adminData.put("passwordHash", passwordHash);
+                logger.info("Admin {} created with secure password hash", itsNumber);
+            } else {
+                logger.warn("Admin {} created without password - they will need to set one", itsNumber);
+            }
+
             adminData.put("role", "Administrator");
             adminData.put("active", "N");
             adminData.put("createdAt", new Date());
-            adminData.put("admin",true);
+            adminData.put("admin", true);
 
-            firestore.collection(ADMINS_COLLECTION).document(itsNumber).set(adminData).get();
+            firestore.collection(FirestoreConstants.COLLECTION_ADMINS).document(itsNumber).set(adminData).get();
             logger.info("Admin created successfully: {}", itsNumber);
 
         } catch (Exception e) {
@@ -276,7 +328,7 @@ public class AdminFirebaseService {
     public boolean isAdminPresent(String itsNumber) {
         try {
             ApiFuture<DocumentSnapshot> future = firestore
-                    .collection(ADMINS_COLLECTION)
+                    .collection(FirestoreConstants.COLLECTION_ADMINS)
                     .document(itsNumber)
                     .get();
 
@@ -285,6 +337,63 @@ public class AdminFirebaseService {
         } catch (Exception e) {
             logger.error("Error checking admin presence: {}", itsNumber, e);
             return false;
+        }
+    }
+
+    /**
+     * Save Jamaat Settings to Firestore
+     */
+    public void saveJamaatSettings(String name, String phone, String email, String logoBase64) {
+        try {
+            // Generate document ID from jamaat name (lowercase with underscores)
+            String jamaatId = name.toLowerCase().trim().replaceAll("\\s+", "_");
+
+            Map<String, Object> settingsData = new HashMap<>();
+            settingsData.put("jamaatId", jamaatId);
+            settingsData.put("name", name);
+            settingsData.put("phone", phone != null ? phone : "");
+            settingsData.put("email", email != null ? email : "");
+            settingsData.put("logoBase64", logoBase64 != null ? logoBase64 : "");
+            settingsData.put("updatedAt", new Date());
+
+            ApiFuture<WriteResult> future = firestore
+                    .collection(FirestoreConstants.COLLECTION_JAMAAT_SETTINGS)
+                    .document(jamaatId)
+                    .set(settingsData);
+
+            future.get();
+            logger.info("Jamaat settings saved successfully with ID: {}", jamaatId);
+        } catch (InterruptedException | ExecutionException e) {
+            logger.error("Error saving jamaat settings", e);
+            throw new RuntimeException("Failed to save jamaat settings", e);
+        }
+    }
+
+    /**
+     * Get Jamaat Settings from Firestore
+     * Returns the first jamaat found (for single jamaat setup)
+     */
+    public Map<String, Object> getJamaatSettings() {
+        try {
+            // Get all jamaats from settings collection
+            ApiFuture<QuerySnapshot> future = firestore
+                    .collection(FirestoreConstants.COLLECTION_JAMAAT_SETTINGS)
+                    .limit(1)
+                    .get();
+
+            QuerySnapshot querySnapshot = future.get();
+
+            if (!querySnapshot.isEmpty()) {
+                // Return the first jamaat settings
+                DocumentSnapshot document = querySnapshot.getDocuments().get(0);
+                return document.getData();
+            } else {
+                // Return empty map if no jamaat exists
+                return new HashMap<>();
+            }
+        } catch (InterruptedException | ExecutionException e) {
+            logger.error("Error getting jamaat settings", e);
+            throw new RuntimeException("Failed to get jamaat settings", e);
         }
     }
 }

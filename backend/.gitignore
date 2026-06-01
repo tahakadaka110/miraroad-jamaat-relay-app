@@ -32,104 +32,46 @@ build/
 ### VS Code ###
 .vscode/
 
-# Firebase credentials
-firebase-adminsdk*.json
+### Sensitive Configuration Files (NEVER COMMIT) ###
+*_local.properties
 application-local.properties
-.env
-
-# IDE files
-.idea/
-*.iml
-target/
-
-# Compiled class files
-*.class
-target/
-
-# Log files
-*.log
-
-# Package Files
-*.jar
-*.war
-*.ear
-
-# IDE files
-.idea/
-*.iml
-.vscode/
-
-# OS files
-.DS_Store
-Thumbs.db
-
-# Compiled class files
-*.class
-target/
-
-# Log files
-*.log
-
-# Package Files
-*.jar
-*.war
-*.ear
-
-# IDE files
-.idea/
-*.iml
-.vscode/
-
-# OS files
-.DS_Store
-Thumbs.db
-
-# Sensitive files
-firebase-adminsdk*.json
-application-local.properties
-.env
-
-# Maven
-.mvn/wrapper/maven-wrapper.jar
-
-# dependencies
-/node_modules
-/.pnp
-.pnp.js
-
-# production build
-/build
-
-# misc
-.DS_Store
+application-local.yml
+*.env
 .env
 .env.local
 .env.development.local
 .env.test.local
 .env.production.local
+firebase-adminsdk*.json
+test.json
 
-# logs
+### Compiled Files ###
+*.class
+
+### Log Files ###
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# Editor directories and files
-.idea/
-.vscode/
-*.sublime-project
-*.sublime-workspace
+### Package Files ###
+*.jar
+*.war
+*.ear
 
-# OS files
+### OS Files ###
+.DS_Store
 Thumbs.db
 ehthumbs.db
 Desktop.ini
 
-# testing
+### Node/Frontend ###
+/node_modules
+/.pnp
+.pnp.js
+/build
 /coverage
 
-# Firebase cache
+### Firebase ###
 .firebase/
-
-# local firebase emulators and settings
 .firebase-debug.log*
-.firebaserc
