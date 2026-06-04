@@ -9,6 +9,7 @@ function Login() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const apiUrl = process.env.REACT_APP_API_BASE_URL;
+  const registrationEnabled = process.env.REACT_APP_REGISTRATION_ENABLED === 'true';
 
   // Check if user is already authenticated
   useEffect(() => {
@@ -71,6 +72,20 @@ function Login() {
           {loading && <div className="spinner"></div>}
           {error && <p className="error">{error}</p>}
         </form>
+
+        {/* Registration Link */}
+        {registrationEnabled && (
+          <div className="registration-link">
+            <p>Don't have access?</p>
+            <button
+              type="button"
+              className="btn-link"
+              onClick={() => navigate('/register')}
+            >
+              Request Access
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

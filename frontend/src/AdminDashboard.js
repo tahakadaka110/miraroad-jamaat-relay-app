@@ -6,6 +6,7 @@ import GroupManagement from "./components/admin/GroupManagement";
 import EventManagement from "./components/admin/EventManagement";
 import AdminManagement from "./components/admin/AdminManagement";
 import JamaatSettings from "./components/admin/JamaatSettings";
+import RegistrationManagement from "./components/admin/RegistrationManagement";
 import "./AdminDashboard.css";
 
 function AdminDashboard() {
@@ -13,6 +14,7 @@ function AdminDashboard() {
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
   const apiUrl = process.env.REACT_APP_API_BASE_URL;
+  const registrationEnabled = process.env.REACT_APP_REGISTRATION_ENABLED === 'true';
 
   useEffect(() => {
     const adminToken = localStorage.getItem("adminToken");
@@ -86,6 +88,14 @@ function AdminDashboard() {
           >
             Admins
           </button>
+          {registrationEnabled && (
+            <button
+              className={`admin-nav-btn ${activeSection === 'registration' ? 'active' : ''}`}
+              onClick={() => setActiveSection('registration')}
+            >
+              Registrations
+            </button>
+          )}
           <button
             className={`admin-nav-btn ${activeSection === 'settings' ? 'active' : ''}`}
             onClick={() => setActiveSection('settings')}
@@ -110,6 +120,9 @@ function AdminDashboard() {
         )}
         {activeSection === 'admins' && (
           <AdminManagement apiUrl={apiUrl} getAuthHeaders={getAuthHeaders} />
+        )}
+        {registrationEnabled && activeSection === 'registration' && (
+          <RegistrationManagement apiUrl={apiUrl} getAuthHeaders={getAuthHeaders} />
         )}
         {activeSection === 'settings' && (
           <JamaatSettings apiUrl={apiUrl} getAuthHeaders={getAuthHeaders} />

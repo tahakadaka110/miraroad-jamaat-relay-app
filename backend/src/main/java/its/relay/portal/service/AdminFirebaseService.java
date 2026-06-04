@@ -398,4 +398,5 @@ public class AdminFirebaseService {
             throw new RuntimeException("Failed to get jamaat settings", e);
         }
     }
+
 }

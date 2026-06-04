@@ -103,37 +103,39 @@ const DashboardStats = ({ apiUrl, getAuthHeaders }) => {
   }
 
   return (
-    <section className="admin-stats-grid">
-      <div className="admin-stat-card">
-        <div className="admin-stat-content">
-          <div className="admin-stat-label">Total Users</div>
-          <div className="admin-stat-value">{stats.totalUsers}</div>
+    <section className="admin-stats-section">
+      <div className="admin-stats-grid">
+        <div className="admin-stat-card">
+          <div className="admin-stat-content">
+            <div className="admin-stat-label">Total Users</div>
+            <div className="admin-stat-value">{stats.totalUsers}</div>
+          </div>
+        </div>
+        <div className="admin-stat-card">
+          <div className="admin-stat-content">
+            <div className="admin-stat-label">Enabled Users</div>
+            <div className="admin-stat-value">{stats.enabledUsers}</div>
+          </div>
+        </div>
+        <div className="admin-stat-card">
+          <div className="admin-stat-content">
+            <div className="admin-stat-label">Disabled Users</div>
+            <div className="admin-stat-value">{stats.disabledUsers}</div>
+          </div>
+        </div>
+        <div className="admin-stat-card">
+          <div className="admin-stat-content">
+            <div className="admin-stat-label">Active Users</div>
+            <div className="admin-stat-value">{stats.activeUsers}</div>
+          </div>
         </div>
       </div>
-      <div className="admin-stat-card">
-        <div className="admin-stat-content">
-          <div className="admin-stat-label">Enabled Users</div>
-          <div className="admin-stat-value">{stats.enabledUsers}</div>
-        </div>
-      </div>
-      <div className="admin-stat-card">
-        <div className="admin-stat-content">
-          <div className="admin-stat-label">Disabled Users</div>
-          <div className="admin-stat-value">{stats.disabledUsers}</div>
-        </div>
-      </div>
-      <div className="admin-stat-card">
-        <div className="admin-stat-content">
-          <div className="admin-stat-label">Today Logins</div>
-          <div className="admin-stat-value">{stats.todayLogins}</div>
-        </div>
-      </div>
-      <div className="admin-stat-card">
-        <div className="admin-stat-content">
-          <div className="admin-stat-label">Active Users</div>
-          <div className="admin-stat-value">{stats.activeUsers}</div>
-        </div>
-      </div>
+
+      <style jsx>{`
+        .admin-stats-section {
+          margin-bottom: 30px;
+        }
+      `}</style>
     </section>
   );
 };

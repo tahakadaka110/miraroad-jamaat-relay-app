@@ -35,6 +35,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             "/api/v1/login",
             "/api/v1/admin/login",
             "/api/v1/jamaat-settings",
+            "/api/v1/registration/submit",
             "/actuator/health",
             "/actuator/prometheus"
     );

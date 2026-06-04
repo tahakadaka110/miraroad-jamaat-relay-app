@@ -206,6 +206,37 @@
   margin-top: 1rem;
 }
 
+/* Registration Link */
+.registration-link {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(178, 133, 69, 0.2);
+  text-align: center;
+}
+
+.registration-link p {
+  color: #666;
+  font-size: 0.95rem;
+  margin-bottom: 0.75rem;
+}
+
+.btn-link {
+  background: none;
+  border: none;
+  color: #b28545;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  transition: all 0.2s ease;
+  padding: 0;
+}
+
+.btn-link:hover {
+  color: #9a7139;
+  text-decoration: none;
+}
+
 @media (max-width: 480px) {
   .login-box {
     padding: 2rem 1.2rem;

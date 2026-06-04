@@ -17,6 +17,7 @@ public final class FirestoreConstants {
     public static final String COLLECTION_ADMINS = "admins";
     public static final String COLLECTION_LIVE_STREAMS = "liveStreams";
     public static final String COLLECTION_JAMAAT_SETTINGS = "settings";
+    public static final String COLLECTION_REGISTRATION_REQUESTS = "registration_requests";
 
     // User Fields
     public static final String FIELD_ITS_NUMBER = "itsNumber";
@@ -54,6 +55,13 @@ public final class FirestoreConstants {
     // Settings Fields
     public static final String FIELD_LOGO_BASE64 = "logoBase64";
     public static final String FIELD_SETTINGS = "settings";
+
+    // Registration Request Fields
+    public static final String FIELD_REASON = "reason";
+    public static final String FIELD_REQUESTED_AT = "requestedAt";
+    public static final String FIELD_REVIEWED_AT = "reviewedAt";
+    public static final String FIELD_REVIEWED_BY = "reviewedBy";
+    public static final String FIELD_REJECTION_REASON = "rejectionReason";
 
     // Document IDs
     public static final String DOC_JAMAAT_SETTINGS = "jamaat";
