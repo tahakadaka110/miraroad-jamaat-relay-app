@@ -93,7 +93,7 @@ function AdminDashboard() {
               className={`admin-nav-btn ${activeSection === 'registration' ? 'active' : ''}`}
               onClick={() => setActiveSection('registration')}
             >
-              Registrations
+              Mumineen Registrations
             </button>
           )}
           <button
