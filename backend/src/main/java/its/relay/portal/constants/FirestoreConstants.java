@@ -18,6 +18,7 @@ public final class FirestoreConstants {
     public static final String COLLECTION_LIVE_STREAMS = "liveStreams";
     public static final String COLLECTION_JAMAAT_SETTINGS = "settings";
     public static final String COLLECTION_REGISTRATION_REQUESTS = "registration_requests";
+    public static final String COLLECTION_EVENT_USER_LOGINS = "event_user_logins";
 
     // User Fields
     public static final String FIELD_ITS_NUMBER = "itsNumber";

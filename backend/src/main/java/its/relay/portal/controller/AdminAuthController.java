@@ -29,7 +29,7 @@ import java.util.ArrayList;
 
 @RestController
 @RequestMapping("/api/v1/admin")
-@CrossOrigin(origins = "${cors.allowed.origins:http://localhost:3000}", allowCredentials = "true")
+@CrossOrigin(origins = "${cors.allowed.origins:http://localhost:3000}", allowCredentials = "true", exposedHeaders = {"Content-Disposition", "Authorization"})
 public class AdminAuthController {
 
     private static final Logger logger = LoggerFactory.getLogger(AdminAuthController.class);

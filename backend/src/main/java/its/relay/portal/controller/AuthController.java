@@ -245,6 +245,15 @@ public class AuthController {
                 response.put("event", null);
                 response.put("message", MessageConstants.EVENT_NO_ACTIVE);
             } else {
+                // Track event login when user accesses the event
+                try {
+                    adminFirebaseService.trackEventLogin(activeEvent.getEventId(), itsNumber);
+                    logger.info("Event login tracked for user: {} on event: {}", itsNumber, activeEvent.getEventId());
+                } catch (Exception e) {
+                    logger.error("Error tracking event login for user: {} on event: {}", itsNumber, activeEvent.getEventId(), e);
+                    // Don't fail the request if tracking fails
+                }
+
                 response.put("success", true);
                 response.put("event", activeEvent);
             }

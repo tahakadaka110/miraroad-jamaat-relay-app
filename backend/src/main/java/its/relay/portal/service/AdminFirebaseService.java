@@ -14,6 +14,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import its.relay.portal.constants.FirestoreConstants;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -270,12 +271,16 @@ public class AdminFirebaseService {
                 }
             }
 
+            // Get today's event login stats
+            Map<String, Long> todayEventLogins = getTodayEventLoginStats();
+
             // Set stats
             stats.put("totalUsers", totalUsers);
             stats.put("activeUsers", activeUsers);
             stats.put("todayLogins", todayLogins);
             stats.put("enabledUsers", enabledUsers);
             stats.put("disabledUsers", disabledUsers);
+            stats.put("todayEventLogins", todayEventLogins);
 
 
         } catch (InterruptedException | ExecutionException e) {
@@ -286,6 +291,7 @@ public class AdminFirebaseService {
             stats.put("todayLogins", 0);
             stats.put("totalAdmins", 0);
             stats.put("systemStatus", "Error");
+            stats.put("todayEventLogins", new HashMap<>());
         }
 
         return stats;
@@ -396,6 +402,317 @@ public class AdminFirebaseService {
         } catch (InterruptedException | ExecutionException e) {
             logger.error("Error getting jamaat settings", e);
             throw new RuntimeException("Failed to get jamaat settings", e);
+        }
+    }
+
+    /**
+     * Get all users with their groups for reporting
+     */
+    public List<Map<String, Object>> getAllUsersWithGroups() {
+        try {
+            ApiFuture<QuerySnapshot> future = firestore
+                    .collection(FirestoreConstants.COLLECTION_USERS)
+                    .get();
+
+            QuerySnapshot querySnapshot = future.get();
+            List<Map<String, Object>> users = new ArrayList<>();
+
+            for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
+                Map<String, Object> userData = doc.getData();
+                if (userData != null) {
+                    // Ensure itsNumber is always populated (use document ID if field is missing)
+                    if (!userData.containsKey("itsNumber") || userData.get("itsNumber") == null) {
+                        userData.put("itsNumber", doc.getId());
+                    }
+                    users.add(userData);
+                }
+            }
+
+            logger.info("Fetched {} total users for report", users.size());
+            return users;
+        } catch (InterruptedException | ExecutionException e) {
+            logger.error("Error fetching all users with groups", e);
+            throw new RuntimeException("Failed to fetch users", e);
+        }
+    }
+
+    /**
+     * Get enabled users for reporting
+     */
+    public List<Map<String, Object>> getEnabledUsers() {
+        try {
+            ApiFuture<QuerySnapshot> future = firestore
+                    .collection(FirestoreConstants.COLLECTION_USERS)
+                    .whereEqualTo("enable", "Y")
+                    .get();
+
+            QuerySnapshot querySnapshot = future.get();
+            List<Map<String, Object>> users = new ArrayList<>();
+
+            for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
+                Map<String, Object> userData = doc.getData();
+                if (userData != null) {
+                    // Ensure itsNumber is always populated (use document ID if field is missing)
+                    if (!userData.containsKey("itsNumber") || userData.get("itsNumber") == null) {
+                        userData.put("itsNumber", doc.getId());
+                    }
+                    users.add(userData);
+                }
+            }
+
+            logger.info("Fetched {} enabled users for report", users.size());
+            return users;
+        } catch (InterruptedException | ExecutionException e) {
+            logger.error("Error fetching enabled users", e);
+            throw new RuntimeException("Failed to fetch enabled users", e);
+        }
+    }
+
+    /**
+     * Get disabled users for reporting
+     */
+    public List<Map<String, Object>> getDisabledUsers() {
+        try {
+            ApiFuture<QuerySnapshot> future = firestore
+                    .collection(FirestoreConstants.COLLECTION_USERS)
+                    .whereEqualTo("enable", "N")
+                    .get();
+
+            QuerySnapshot querySnapshot = future.get();
+            List<Map<String, Object>> users = new ArrayList<>();
+
+            for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
+                Map<String, Object> userData = doc.getData();
+                if (userData != null) {
+                    // Ensure itsNumber is always populated (use document ID if field is missing)
+                    if (!userData.containsKey("itsNumber") || userData.get("itsNumber") == null) {
+                        userData.put("itsNumber", doc.getId());
+                    }
+                    users.add(userData);
+                }
+            }
+
+            logger.info("Fetched {} disabled users for report", users.size());
+            return users;
+        } catch (InterruptedException | ExecutionException e) {
+            logger.error("Error fetching disabled users", e);
+            throw new RuntimeException("Failed to fetch disabled users", e);
+        }
+    }
+
+    /**
+     * Get active users (users who are currently logged in) for reporting
+     */
+    public List<Map<String, Object>> getActiveUsers() {
+        try {
+            ApiFuture<QuerySnapshot> future = firestore
+                    .collection(FirestoreConstants.COLLECTION_USERS)
+                    .whereEqualTo("active", "Y")
+                    .get();
+
+            QuerySnapshot querySnapshot = future.get();
+            List<Map<String, Object>> users = new ArrayList<>();
+
+            for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
+                Map<String, Object> userData = doc.getData();
+                if (userData != null) {
+                    // Ensure itsNumber is always populated (use document ID if field is missing)
+                    if (!userData.containsKey("itsNumber") || userData.get("itsNumber") == null) {
+                        userData.put("itsNumber", doc.getId());
+                    }
+                    users.add(userData);
+                }
+            }
+
+            logger.info("Fetched {} active users for report", users.size());
+            return users;
+        } catch (InterruptedException | ExecutionException e) {
+            logger.error("Error fetching active users", e);
+            throw new RuntimeException("Failed to fetch active users", e);
+        }
+    }
+
+    /**
+     * Get event-based login data for a specific event (all time)
+     * Returns one record per unique user (most recent login)
+     */
+    public List<Map<String, Object>> getEventLoginData(String eventId) {
+        try {
+            ApiFuture<QuerySnapshot> future = firestore
+                    .collection(FirestoreConstants.COLLECTION_EVENT_USER_LOGINS)
+                    .whereEqualTo("eventId", eventId)
+                    .get();
+
+            QuerySnapshot querySnapshot = future.get();
+
+            // Use a map to keep only the most recent login per user
+            Map<String, Map<String, Object>> uniqueUserLogins = new HashMap<>();
+
+            for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
+                Map<String, Object> loginData = doc.getData();
+                if (loginData != null) {
+                    String itsNumber = (String) loginData.get("itsNumber");
+
+                    if (itsNumber != null) {
+                        // Keep only the most recent login for each user
+                        if (!uniqueUserLogins.containsKey(itsNumber)) {
+                            uniqueUserLogins.put(itsNumber, loginData);
+                        } else {
+                            // Compare loginTime and keep the more recent one
+                            Object currentLoginTime = uniqueUserLogins.get(itsNumber).get("loginTime");
+                            Object newLoginTime = loginData.get("loginTime");
+
+                            if (isMoreRecent(newLoginTime, currentLoginTime)) {
+                                uniqueUserLogins.put(itsNumber, loginData);
+                            }
+                        }
+                    }
+                }
+            }
+
+            logger.info("Fetched {} unique user logins for event: {}", uniqueUserLogins.size(), eventId);
+            return new ArrayList<>(uniqueUserLogins.values());
+        } catch (InterruptedException | ExecutionException e) {
+            logger.error("Error fetching event login data for event: {}", eventId, e);
+            throw new RuntimeException("Failed to fetch event login data", e);
+        }
+    }
+
+    /**
+     * Helper method to compare two timestamps
+     */
+    private boolean isMoreRecent(Object newTime, Object currentTime) {
+        if (newTime == null) return false;
+        if (currentTime == null) return true;
+
+        try {
+            long newTimestamp = getTimestampMillis(newTime);
+            long currentTimestamp = getTimestampMillis(currentTime);
+            return newTimestamp > currentTimestamp;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /**
+     * Helper method to get timestamp in milliseconds from various date types
+     */
+    private long getTimestampMillis(Object timeObj) {
+        if (timeObj instanceof com.google.cloud.Timestamp) {
+            return ((com.google.cloud.Timestamp) timeObj).toDate().getTime();
+        } else if (timeObj instanceof Date) {
+            return ((Date) timeObj).getTime();
+        }
+        return 0;
+    }
+
+    /**
+     * Get today's login count per event for dashboard stats
+     */
+    public Map<String, Long> getTodayEventLoginStats() {
+        try {
+            // Get today's date string (YYYY-MM-DD format)
+            java.util.Calendar cal = java.util.Calendar.getInstance();
+            String dateStr = String.format("%d-%02d-%02d",
+                    cal.get(java.util.Calendar.YEAR),
+                    cal.get(java.util.Calendar.MONTH) + 1,
+                    cal.get(java.util.Calendar.DAY_OF_MONTH));
+
+            ApiFuture<QuerySnapshot> future = firestore
+                    .collection(FirestoreConstants.COLLECTION_EVENT_USER_LOGINS)
+                    .whereEqualTo("date", dateStr)
+                    .get();
+
+            QuerySnapshot querySnapshot = future.get();
+
+            // Group by eventId and count unique users
+            // Since we use composite keys (eventId_itsNumber_date), each document = 1 unique user
+            Map<String, Long> eventLoginCounts = new HashMap<>();
+            for (QueryDocumentSnapshot document : querySnapshot.getDocuments()) {
+                String eventId = document.getString("eventId");
+                if (eventId != null) {
+                    eventLoginCounts.put(eventId, eventLoginCounts.getOrDefault(eventId, 0L) + 1);
+                }
+            }
+
+            return eventLoginCounts;
+        } catch (InterruptedException | ExecutionException e) {
+            logger.error("Error fetching today's event login stats", e);
+            throw new RuntimeException("Failed to fetch today's login stats", e);
+        }
+    }
+
+    /**
+     * Get today's event-based login data for a specific event
+     */
+    public List<Map<String, Object>> getTodayEventLoginData(String eventId) {
+        try {
+            // Get today's date string (YYYY-MM-DD format)
+            java.util.Calendar cal = java.util.Calendar.getInstance();
+            String dateStr = String.format("%d-%02d-%02d",
+                    cal.get(java.util.Calendar.YEAR),
+                    cal.get(java.util.Calendar.MONTH) + 1,
+                    cal.get(java.util.Calendar.DAY_OF_MONTH));
+
+            ApiFuture<QuerySnapshot> future = firestore
+                    .collection(FirestoreConstants.COLLECTION_EVENT_USER_LOGINS)
+                    .whereEqualTo("eventId", eventId)
+                    .whereEqualTo("date", dateStr)
+                    .get();
+
+            QuerySnapshot querySnapshot = future.get();
+            return querySnapshot.getDocuments().stream()
+                    .map(DocumentSnapshot::getData)
+                    .toList();
+        } catch (InterruptedException | ExecutionException e) {
+            logger.error("Error fetching today's event login data for event: {}", eventId, e);
+            throw new RuntimeException("Failed to fetch today's event login data", e);
+        }
+    }
+
+    /**
+     * Track event login - record when a user accesses an event
+     */
+    public void trackEventLogin(String eventId, String itsNumber) {
+        try {
+            // Get user details for the login record
+            ApiFuture<DocumentSnapshot> future = firestore
+                    .collection(FirestoreConstants.COLLECTION_USERS)
+                    .document(itsNumber)
+                    .get();
+
+            DocumentSnapshot userDoc = future.get();
+            String userName = userDoc.exists() ? userDoc.getString("name") : "Unknown";
+
+            // Get today's date string (YYYY-MM-DD format)
+            java.util.Calendar cal = java.util.Calendar.getInstance();
+            String dateStr = String.format("%d-%02d-%02d",
+                    cal.get(java.util.Calendar.YEAR),
+                    cal.get(java.util.Calendar.MONTH) + 1,
+                    cal.get(java.util.Calendar.DAY_OF_MONTH));
+
+            // Create composite document ID: eventId_itsNumber_date
+            // This ensures one record per user per event per day
+            String docId = String.format("%s_%s_%s", eventId, itsNumber, dateStr);
+
+            // Create event login record
+            Map<String, Object> loginData = new HashMap<>();
+            loginData.put("eventId", eventId);
+            loginData.put("itsNumber", itsNumber);
+            loginData.put("userName", userName);
+            loginData.put("loginTime", new Date());
+            loginData.put("date", dateStr);
+
+            // Save to event_user_logins collection with composite key
+            // If user logs in multiple times same day, this will update existing record
+            firestore.collection(FirestoreConstants.COLLECTION_EVENT_USER_LOGINS)
+                    .document(docId)
+                    .set(loginData);
+
+            logger.info("Event login tracked: user={}, event={}, date={}", itsNumber, eventId, dateStr);
+        } catch (InterruptedException | ExecutionException e) {
+            logger.error("Error tracking event login for user: {} on event: {}", itsNumber, eventId, e);
+            throw new RuntimeException("Failed to track event login", e);
         }
     }
 
