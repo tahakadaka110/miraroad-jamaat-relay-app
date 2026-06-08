@@ -5,39 +5,67 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, #f8f4eb 0%, #f2ede0 100%);
+    background: #ffffff;
     padding: 2rem;
+    position: relative;
+    overflow-y: auto;
+}
+
+@keyframes slideBackground {
+    0% {
+        transform: translate(0, 0);
+    }
+    100% {
+        transform: translate(40px, 40px);
+    }
 }
 
 .registration-card {
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(10px);
-    border-radius: 16px;
-    padding: 3rem;
-    max-width: 500px;
+    background: rgba(255, 255, 255, 0.98);
+    border-radius: 8px;
+    padding: 1.75rem 2.25rem;
+    max-width: 420px;
     width: 100%;
-    box-shadow: 0 8px 24px rgba(178, 133, 69, 0.2);
-    border: 1px solid rgba(178, 133, 69, 0.1);
+    box-shadow: 0 4px 20px var(--shadow-primary, rgba(128, 0, 32, 0.2));
+    border: 1px solid var(--border-primary-light, rgba(128, 0, 32, 0.08));
+    position: relative;
+    z-index: 10;
+    margin: 1.5rem auto;
+}
+
+.registration-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary-color, #800020) 0%, var(--primary-dark, #5C0011) 50%, var(--primary-color, #800020) 100%);
+    border-radius: 8px 8px 0 0;
 }
 
 .registration-card h1 {
-    color: #b28545;
-    font-size: 2rem;
-    font-weight: 700;
+    color: var(--primary-color, #800020);
+    font-size: 1.5rem;
+    font-weight: 600;
     text-align: center;
-    margin: 0 0 0.5rem 0;
+    margin: 0 0 0.75rem 0;
+    letter-spacing: 0.3px;
+    line-height: 1.3;
 }
 
 .registration-subtitle {
     text-align: center;
     color: #666;
-    font-size: 1rem;
-    margin-bottom: 2rem;
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+    font-weight: 400;
 }
 
 .registration-card h2 {
-    color: #b28545;
-    font-size: 1.5rem;
+    color: var(--primary-color, #800020);
+    font-size: 1.4rem;
     font-weight: 600;
     text-align: center;
     margin-bottom: 1rem;
@@ -48,23 +76,26 @@
     color: #666;
     line-height: 1.6;
     margin-bottom: 1.5rem;
-}
-
-.message {
-    padding: 1rem;
-    border-radius: 8px;
-    margin-bottom: 1.5rem;
     font-size: 0.95rem;
 }
 
+.message {
+    padding: 1rem 1.25rem;
+    border-radius: 6px;
+    margin-bottom: 1.5rem;
+    font-size: 0.95rem;
+    text-align: center;
+    font-weight: 500;
+}
+
 .message.success {
-    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+    background: #d4edda;
     color: #155724;
     border: 1px solid #c3e6cb;
 }
 
 .message.error {
-    background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+    background: #f8d7da;
     color: #721c24;
     border: 1px solid #f5c6cb;
 }
@@ -72,7 +103,7 @@
 .registration-form {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 1rem;
 }
 
 .form-group {
@@ -82,68 +113,81 @@
 }
 
 .form-group label {
-    color: #8b6f47;
+    color: #333;
     font-weight: 600;
-    font-size: 0.95rem;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
 }
 
 .form-group input,
 .form-group textarea {
-    padding: 0.85rem 1rem;
-    font-size: 1rem;
-    border: 2px solid rgba(178, 133, 69, 0.2);
-    border-radius: 8px;
+    padding: 0.75rem 0.9rem;
+    font-size: 0.95rem;
+    border: 2px solid var(--border-primary-light, rgba(128, 0, 32, 0.1));
+    border-radius: 6px;
     background: white;
     transition: all 0.2s ease;
     font-family: inherit;
 }
 
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: #999;
+    font-style: italic;
+}
+
 .form-group input:focus,
 .form-group textarea:focus {
     outline: none;
-    border-color: #b28545;
-    box-shadow: 0 0 0 3px rgba(178, 133, 69, 0.1);
+    border-color: var(--primary-color, #800020);
+    box-shadow: 0 0 0 3px var(--shadow-primary-light, rgba(128, 0, 32, 0.1));
 }
 
 .form-group input:disabled,
 .form-group textarea:disabled {
     background: #f5f5f5;
     cursor: not-allowed;
+    opacity: 0.7;
 }
 
 .form-group textarea {
     resize: vertical;
-    min-height: 100px;
+    min-height: 90px;
+    line-height: 1.5;
 }
 
 .form-group small {
     color: #999;
-    font-size: 0.85rem;
+    font-size: 0.8rem;
+    margin-top: -0.25rem;
+    font-style: italic;
 }
 
 .btn-primary,
 .btn-secondary {
-    padding: 0.85rem 1.5rem;
-    font-size: 1rem;
+    padding: 0.85rem 1.25rem;
+    font-size: 0.95rem;
     font-weight: 600;
     border: none;
-    border-radius: 50px;
+    border-radius: 6px;
     cursor: pointer;
     transition: all 0.3s ease;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    box-shadow: 0 4px 15px rgba(178, 133, 69, 0.25);
+    box-shadow: 0 2px 8px var(--shadow-primary, rgba(128, 0, 32, 0.2));
+    margin-top: 0.25rem;
 }
 
 .btn-primary {
-    background: linear-gradient(135deg, #b28545 0%, #cd9a5b 100%);
+    background: var(--primary-color, #800020);
     color: white;
 }
 
 .btn-primary:hover:not(:disabled) {
-    background: linear-gradient(135deg, #9a7139 0%, #b28545 100%);
+    background: var(--primary-light, #a00028);
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(178, 133, 69, 0.4);
+    box-shadow: 0 4px 12px var(--shadow-primary-dark, rgba(128, 0, 32, 0.3));
 }
 
 .btn-primary:disabled {
@@ -153,16 +197,16 @@
 }
 
 .btn-secondary {
-    background: linear-gradient(135deg, rgba(178, 133, 69, 0.15) 0%, rgba(178, 133, 69, 0.25) 100%);
-    color: #b28545;
-    border: 1px solid rgba(178, 133, 69, 0.3);
-    margin-top: 0.5rem;
+    background: white;
+    color: var(--primary-color, #800020);
+    border: 2px solid var(--border-primary, rgba(128, 0, 32, 0.15));
+    box-shadow: none;
 }
 
 .btn-secondary:hover:not(:disabled) {
-    background: linear-gradient(135deg, rgba(178, 133, 69, 0.25) 0%, rgba(178, 133, 69, 0.35) 100%);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(178, 133, 69, 0.3);
+    background: var(--hover-background, rgba(128, 0, 32, 0.05));
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px var(--shadow-primary-light, rgba(128, 0, 32, 0.1));
 }
 
 .btn-secondary:disabled {
@@ -172,14 +216,72 @@
 
 @media (max-width: 768px) {
     .registration-container {
-        padding: 1rem;
+        padding: 1.5rem 1rem;
     }
 
     .registration-card {
         padding: 2rem 1.5rem;
+        max-width: 100%;
+        margin: 1rem auto;
     }
 
     .registration-card h1 {
         font-size: 1.5rem;
+    }
+
+    .registration-subtitle {
+        font-size: 0.9rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        font-size: 0.85rem;
+    }
+
+    .form-group input,
+    .form-group textarea {
+        padding: 0.8rem 1rem;
+        font-size: 0.95rem;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+        padding: 0.9rem 1.25rem;
+        font-size: 0.95rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .registration-container {
+        padding: 1rem 0.75rem;
+    }
+
+    .registration-card {
+        padding: 1.5rem 1.25rem;
+        border-radius: 6px;
+    }
+
+    .registration-card h1 {
+        font-size: 1.3rem;
+    }
+
+    .registration-subtitle {
+        font-size: 0.85rem;
+    }
+
+    .form-group {
+        gap: 0.5rem;
+    }
+
+    .form-group input,
+    .form-group textarea {
+        padding: 0.75rem 0.9rem;
+        font-size: 0.9rem;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+        padding: 0.85rem 1rem;
+        font-size: 0.9rem;
     }
 }

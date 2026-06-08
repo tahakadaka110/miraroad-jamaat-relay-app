@@ -115,7 +115,7 @@ const ReportManagement = ({ apiUrl, getAuthHeaders }) => {
       {/* User Reports Section */}
       <div className="admin-action-card">
         <h3 style={{
-          color: '#2196F3',
+          color: 'var(--primary-color, #800020)',
           fontSize: '1.15rem',
           fontWeight: 600,
           marginBottom: '1.5rem',
@@ -201,7 +201,7 @@ const ReportManagement = ({ apiUrl, getAuthHeaders }) => {
       {/* Event-Based Login Report Section */}
       <div className="admin-action-card" style={{ marginTop: '2rem' }}>
         <h3 style={{
-          color: '#2196F3',
+          color: 'var(--primary-color, #800020)',
           fontSize: '1.15rem',
           fontWeight: 600,
           marginBottom: '1.5rem',
@@ -276,7 +276,7 @@ const ReportManagement = ({ apiUrl, getAuthHeaders }) => {
         }}>
           <div className="admin-spinner"></div>
           <p style={{
-            color: '#2196F3',
+            color: 'var(--primary-color, #800020)',
             marginTop: '1rem',
             fontWeight: 600
           }}>

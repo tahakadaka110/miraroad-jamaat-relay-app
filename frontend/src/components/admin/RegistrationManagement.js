@@ -309,10 +309,10 @@ const RegistrationManagement = ({ apiUrl, getAuthHeaders }) => {
                     padding: 0.6rem 1.5rem;
                     font-size: 0.9rem;
                     font-weight: 600;
-                    border: 2px solid rgba(178, 133, 69, 0.2);
+                    border: 2px solid var(--shadow-primary, rgba(128, 0, 32, 0.2));
                     border-radius: 50px;
                     background: white;
-                    color: #8b6f47;
+                    color: #666;
                     cursor: pointer;
                     transition: all 0.3s ease;
                     display: inline-flex;
@@ -321,19 +321,19 @@ const RegistrationManagement = ({ apiUrl, getAuthHeaders }) => {
                 }
 
                 .filter-btn:hover {
-                    border-color: #b28545;
-                    background: rgba(178, 133, 69, 0.05);
+                    border-color: var(--primary-color, #800020);
+                    background: var(--hover-background, rgba(128, 0, 32, 0.05));
                 }
 
                 .filter-btn.active {
-                    background: linear-gradient(135deg, #b28545 0%, #cd9a5b 100%);
+                    background: linear-gradient(135deg, var(--primary-color, #800020) 0%, var(--primary-color, #800020) 100%);
                     color: white;
-                    border-color: #b28545;
+                    border-color: var(--primary-color, #800020);
                 }
 
                 .filter-btn .badge {
                     background: white;
-                    color: #b28545;
+                    color: var(--primary-color, #800020);
                     padding: 0.2rem 0.5rem;
                     border-radius: 12px;
                     font-size: 0.8rem;
@@ -342,7 +342,7 @@ const RegistrationManagement = ({ apiUrl, getAuthHeaders }) => {
 
                 .filter-btn.active .badge {
                     background: rgba(255, 255, 255, 0.9);
-                    color: #b28545;
+                    color: var(--primary-color, #800020);
                 }
 
                 .loading-message,
@@ -362,7 +362,7 @@ const RegistrationManagement = ({ apiUrl, getAuthHeaders }) => {
                 .request-card {
                     background: rgba(255, 255, 255, 0.95);
                     backdrop-filter: blur(10px);
-                    border: 1px solid rgba(178, 133, 69, 0.1);
+                    border: 1px solid rgba(2, 57, 96, 0.1);
                     border-radius: 12px;
                     padding: 1.5rem;
                     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
@@ -370,7 +370,7 @@ const RegistrationManagement = ({ apiUrl, getAuthHeaders }) => {
                 }
 
                 .request-card:hover {
-                    box-shadow: 0 4px 12px rgba(178, 133, 69, 0.2);
+                    box-shadow: 0 4px 12px var(--shadow-primary, rgba(128, 0, 32, 0.2));
                     transform: translateY(-2px);
                 }
 
@@ -383,7 +383,7 @@ const RegistrationManagement = ({ apiUrl, getAuthHeaders }) => {
                 }
 
                 .request-header h3 {
-                    color: #b28545;
+                    color: var(--primary-color, #800020);
                     font-size: 1.2rem;
                     font-weight: 600;
                     margin: 0;
@@ -423,11 +423,11 @@ const RegistrationManagement = ({ apiUrl, getAuthHeaders }) => {
                     display: flex;
                     justify-content: space-between;
                     padding: 0.5rem 0;
-                    border-bottom: 1px solid rgba(178, 133, 69, 0.1);
+                    border-bottom: 1px solid rgba(2, 57, 96, 0.1);
                 }
 
                 .detail-label {
-                    color: #8b6f47;
+                    color: #666;
                     font-weight: 600;
                     font-size: 0.9rem;
                 }
@@ -441,14 +441,14 @@ const RegistrationManagement = ({ apiUrl, getAuthHeaders }) => {
                 .rejection-reason {
                     margin: 1rem 0;
                     padding: 1rem;
-                    background: rgba(178, 133, 69, 0.05);
+                    background: var(--hover-background, rgba(128, 0, 32, 0.05));
                     border-radius: 8px;
-                    border-left: 3px solid #b28545;
+                    border-left: 3px solid var(--primary-color, #800020);
                 }
 
                 .request-reason strong,
                 .rejection-reason strong {
-                    color: #8b6f47;
+                    color: #666;
                     font-size: 0.9rem;
                     display: block;
                     margin-bottom: 0.5rem;
@@ -503,7 +503,7 @@ const RegistrationManagement = ({ apiUrl, getAuthHeaders }) => {
                 }
 
                 .modal-content h3 {
-                    color: #b28545;
+                    color: var(--primary-color, #800020);
                     font-size: 1.3rem;
                     margin: 0 0 1rem 0;
                 }
@@ -519,7 +519,7 @@ const RegistrationManagement = ({ apiUrl, getAuthHeaders }) => {
 
                 .form-group label {
                     display: block;
-                    color: #8b6f47;
+                    color: #666;
                     font-weight: 600;
                     margin-bottom: 0.5rem;
                     font-size: 0.9rem;

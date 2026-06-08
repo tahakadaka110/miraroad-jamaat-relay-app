@@ -1,0 +1,162 @@
+/*
+ * Centralized Theme Configuration
+ * Modify these CSS custom properties to change the entire app's color scheme
+ */
+
+:root {
+  /* Primary Brand Colors - Maroon Theme */
+  --primary-color: #800020;
+  --primary-dark: #5C0011;
+  --primary-light: #a00028;
+  --primary-lighter: #b20030;
+
+  /* Secondary Colors */
+  --secondary-color: #666;
+  --secondary-light: #999;
+
+  /* Background Colors */
+  --bg-white: #ffffff;
+  --bg-light: #f5f5f5;
+  --bg-gray: rgba(0, 0, 0, 0.05);
+
+  /* Text Colors */
+  --text-primary: #333;
+  --text-secondary: #666;
+  --text-light: #999;
+  --text-white: #ffffff;
+
+  /* Border Colors */
+  --border-primary: rgba(128, 0, 32, 0.15);
+  --border-primary-light: rgba(128, 0, 32, 0.1);
+  --border-primary-dark: rgba(128, 0, 32, 0.3);
+
+  /* Shadow Colors */
+  --shadow-primary: rgba(128, 0, 32, 0.2);
+  --shadow-primary-light: rgba(128, 0, 32, 0.1);
+  --shadow-primary-dark: rgba(128, 0, 32, 0.3);
+  --shadow-default: rgba(0, 0, 0, 0.1);
+
+  /* Gradient Colors */
+  --gradient-header: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+  --gradient-footer: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+
+  /* Status Colors */
+  --status-success: #4caf50;
+  --status-error: #721c24;
+  --status-warning: #856404;
+  --status-info: var(--primary-color);
+
+  /* Spacing (optional - for consistency) */
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+
+  /* Border Radius */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-full: 50%;
+
+  /* Transitions */
+  --transition-fast: 0.2s ease;
+  --transition-normal: 0.3s ease;
+  --transition-slow: 0.5s ease;
+
+  /* Font Weights */
+  --font-normal: 400;
+  --font-medium: 500;
+  --font-semibold: 600;
+  --font-bold: 700;
+}
+
+/*
+ * Alternative Theme Examples
+ * Uncomment one of these blocks to switch themes instantly
+ */
+
+/* Blue Theme (Original)
+:root {
+  --primary-color: #023960;
+  --primary-dark: #024672;
+  --primary-light: #034a7a;
+  --primary-lighter: #045a94;
+
+  --border-primary: rgba(2, 57, 96, 0.15);
+  --border-primary-light: rgba(2, 57, 96, 0.1);
+  --border-primary-dark: rgba(2, 57, 96, 0.3);
+
+  --shadow-primary: rgba(2, 57, 96, 0.2);
+  --shadow-primary-light: rgba(2, 57, 96, 0.1);
+  --shadow-primary-dark: rgba(2, 57, 96, 0.3);
+}
+*/
+
+/* Green Theme
+:root {
+  --primary-color: #1B5E20;
+  --primary-dark: #0D3D0F;
+  --primary-light: #2E7D32;
+  --primary-lighter: #388E3C;
+
+  --border-primary: rgba(27, 94, 32, 0.15);
+  --border-primary-light: rgba(27, 94, 32, 0.1);
+  --border-primary-dark: rgba(27, 94, 32, 0.3);
+
+  --shadow-primary: rgba(27, 94, 32, 0.2);
+  --shadow-primary-light: rgba(27, 94, 32, 0.1);
+  --shadow-primary-dark: rgba(27, 94, 32, 0.3);
+}
+*/
+
+/* Navy Theme
+:root {
+  --primary-color: #1A237E;
+  --primary-dark: #0D1542;
+  --primary-light: #283593;
+  --primary-lighter: #3949AB;
+
+  --border-primary: rgba(26, 35, 126, 0.15);
+  --border-primary-light: rgba(26, 35, 126, 0.1);
+  --border-primary-dark: rgba(26, 35, 126, 0.3);
+
+  --shadow-primary: rgba(26, 35, 126, 0.2);
+  --shadow-primary-light: rgba(26, 35, 126, 0.1);
+  --shadow-primary-dark: rgba(26, 35, 126, 0.3);
+}
+*/
+
+/* Purple Theme
+:root {
+  --primary-color: #4A148C;
+  --primary-dark: #2A0A4F;
+  --primary-light: #6A1B9A;
+  --primary-lighter: #7B1FA2;
+
+  --border-primary: rgba(74, 20, 140, 0.15);
+  --border-primary-light: rgba(74, 20, 140, 0.1);
+  --border-primary-dark: rgba(74, 20, 140, 0.3);
+
+  --shadow-primary: rgba(74, 20, 140, 0.2);
+  --shadow-primary-light: rgba(74, 20, 140, 0.1);
+  --shadow-primary-dark: rgba(74, 20, 140, 0.3);
+}
+*/
+
+/* Teal Theme
+:root {
+  --primary-color: #00695C;
+  --primary-dark: #004D40;
+  --primary-light: #00796B;
+  --primary-lighter: #00897B;
+
+  --border-primary: rgba(0, 105, 92, 0.15);
+  --border-primary-light: rgba(0, 105, 92, 0.1);
+  --border-primary-dark: rgba(0, 105, 92, 0.3);
+
+  --shadow-primary: rgba(0, 105, 92, 0.2);
+  --shadow-primary-light: rgba(0, 105, 92, 0.1);
+  --shadow-primary-dark: rgba(0, 105, 92, 0.3);
+}
+*/

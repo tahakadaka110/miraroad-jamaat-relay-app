@@ -222,119 +222,54 @@ const DashboardStats = ({ apiUrl, getAuthHeaders }) => {
 
   return (
     <section className="admin-stats-section">
-      <h2 style={{
-        color: '#b28545',
-        fontSize: '1.3rem',
-        fontWeight: 600,
-        marginBottom: '1.5rem'
-      }}>
+      <h2 className="admin-section-title">
         Dashboard Statistics
       </h2>
 
       <div className="admin-stats-grid">
         {/* Total Users Card */}
-        <div className="admin-stat-card" style={{
-          background: 'linear-gradient(135deg, rgba(178, 133, 69, 0.12) 0%, rgba(205, 154, 91, 0.08) 100%)',
-          border: '1px solid rgba(178, 133, 69, 0.2)',
-          boxShadow: '0 4px 15px rgba(178, 133, 69, 0.12)'
-        }}>
+        <div className="admin-stat-card">
           <div className="admin-stat-content">
-            <div className="admin-stat-label" style={{
-              color: '#8b6f47',
-              fontSize: '0.85rem',
-              fontWeight: 700,
-              textTransform: 'uppercase',
-              letterSpacing: '0.5px'
-            }}>
+            <div className="admin-stat-label">
               Total Users
             </div>
-            <div className="admin-stat-value" style={{
-              color: '#b28545',
-              fontSize: '2.8rem',
-              fontWeight: 700,
-              marginTop: '0.5rem'
-            }}>
+            <div className="admin-stat-value">
               {stats.totalUsers}
             </div>
           </div>
         </div>
 
         {/* Enabled Users Card */}
-        <div className="admin-stat-card" style={{
-          background: 'linear-gradient(135deg, rgba(178, 133, 69, 0.1) 0%, rgba(205, 154, 91, 0.06) 100%)',
-          border: '1px solid rgba(178, 133, 69, 0.18)',
-          boxShadow: '0 4px 15px rgba(178, 133, 69, 0.1)'
-        }}>
+        <div className="admin-stat-card">
           <div className="admin-stat-content">
-            <div className="admin-stat-label" style={{
-              color: '#8b6f47',
-              fontSize: '0.85rem',
-              fontWeight: 700,
-              textTransform: 'uppercase',
-              letterSpacing: '0.5px'
-            }}>
+            <div className="admin-stat-label">
               Enabled Users
             </div>
-            <div className="admin-stat-value" style={{
-              color: '#9a7139',
-              fontSize: '2.8rem',
-              fontWeight: 700,
-              marginTop: '0.5rem'
-            }}>
+            <div className="admin-stat-value">
               {stats.enabledUsers}
             </div>
           </div>
         </div>
 
         {/* Disabled Users Card */}
-        <div className="admin-stat-card" style={{
-          background: 'linear-gradient(135deg, rgba(139, 111, 71, 0.08) 0%, rgba(139, 111, 71, 0.04) 100%)',
-          border: '1px solid rgba(139, 111, 71, 0.2)',
-          boxShadow: '0 4px 15px rgba(139, 111, 71, 0.1)'
-        }}>
+        <div className="admin-stat-card">
           <div className="admin-stat-content">
-            <div className="admin-stat-label" style={{
-              color: '#8b6f47',
-              fontSize: '0.85rem',
-              fontWeight: 700,
-              textTransform: 'uppercase',
-              letterSpacing: '0.5px'
-            }}>
+            <div className="admin-stat-label">
               Disabled Users
             </div>
-            <div className="admin-stat-value" style={{
-              color: '#6d5838',
-              fontSize: '2.8rem',
-              fontWeight: 700,
-              marginTop: '0.5rem'
-            }}>
+            <div className="admin-stat-value">
               {stats.disabledUsers}
             </div>
           </div>
         </div>
 
         {/* Active Users Card */}
-        <div className="admin-stat-card" style={{
-          background: 'linear-gradient(135deg, rgba(205, 154, 91, 0.12) 0%, rgba(178, 133, 69, 0.08) 100%)',
-          border: '1px solid rgba(205, 154, 91, 0.25)',
-          boxShadow: '0 4px 15px rgba(205, 154, 91, 0.12)'
-        }}>
+        <div className="admin-stat-card">
           <div className="admin-stat-content">
-            <div className="admin-stat-label" style={{
-              color: '#8b6f47',
-              fontSize: '0.85rem',
-              fontWeight: 700,
-              textTransform: 'uppercase',
-              letterSpacing: '0.5px'
-            }}>
+            <div className="admin-stat-label">
               Active Users
             </div>
-            <div className="admin-stat-value" style={{
-              color: '#cd9a5b',
-              fontSize: '2.8rem',
-              fontWeight: 700,
-              marginTop: '0.5rem'
-            }}>
+            <div className="admin-stat-value">
               {stats.activeUsers}
             </div>
           </div>
@@ -351,14 +286,14 @@ const DashboardStats = ({ apiUrl, getAuthHeaders }) => {
           return (
             <div className="admin-stat-card" style={{
               gridColumn: 'span 2',
-              background: 'linear-gradient(135deg, rgba(178, 133, 69, 0.15) 0%, rgba(205, 154, 91, 0.08) 100%)',
-              border: '2px solid rgba(178, 133, 69, 0.25)',
-              boxShadow: '0 6px 20px rgba(178, 133, 69, 0.18)',
+              background: 'white',
+              border: '2px solid var(--border-primary, rgba(128, 0, 32, 0.15))',
+              boxShadow: '0 6px 20px var(--border-primary-light, rgba(128, 0, 32, 0.1))',
               minHeight: '140px'
             }}>
               <div className="admin-stat-content" style={{ width: '100%' }}>
                 <div className="admin-stat-label" style={{
-                  color: '#8b6f47',
+                  color: '#666',
                   fontSize: '0.95rem',
                   fontWeight: 700,
                   textTransform: 'uppercase',
@@ -378,20 +313,20 @@ const DashboardStats = ({ apiUrl, getAuthHeaders }) => {
                         marginBottom: index < activeEvents.length - 1 ? '0.5rem' : '0',
                         background: 'rgba(255, 255, 255, 0.8)',
                         borderRadius: '8px',
-                        border: '1px solid rgba(178, 133, 69, 0.15)',
+                        border: '1px solid var(--border-primary-light, rgba(128, 0, 32, 0.1))',
                         transition: 'all 0.2s ease',
-                        boxShadow: '0 2px 6px rgba(178, 133, 69, 0.08)'
+                        boxShadow: '0 2px 6px rgba(0, 0, 0, 0.06)'
                       }}>
                         <span style={{
                           fontSize: '0.95rem',
-                          color: '#8b6f47',
+                          color: '#666',
                           fontWeight: 600
                         }}>
                           {event.title || event.eventId}
                         </span>
                         <span style={{
                           fontSize: '1.4rem',
-                          color: '#b28545',
+                          color: 'var(--primary-color, #800020)',
                           fontWeight: 700,
                           minWidth: '40px',
                           textAlign: 'right'
@@ -405,13 +340,13 @@ const DashboardStats = ({ apiUrl, getAuthHeaders }) => {
                   <div style={{
                     marginTop: '1rem',
                     fontSize: '0.95rem',
-                    color: '#8b6f47',
+                    color: '#666',
                     fontStyle: 'italic',
                     textAlign: 'center',
                     padding: '1.5rem',
                     background: 'rgba(255, 255, 255, 0.6)',
                     borderRadius: '8px',
-                    border: '1px dashed rgba(178, 133, 69, 0.25)',
+                    border: '1px dashed var(--border-primary, rgba(128, 0, 32, 0.15))',
                     fontWeight: 500
                   }}>
                     No login activity today
@@ -431,11 +366,11 @@ const DashboardStats = ({ apiUrl, getAuthHeaders }) => {
             backdropFilter: 'blur(10px)',
             borderRadius: '12px',
             padding: '2rem',
-            border: '1px solid rgba(178, 133, 69, 0.1)',
+            border: '1px solid rgba(128, 0, 32, 0.06)',
             boxShadow: '0 2px 8px rgba(0, 0, 0, 0.05)'
           }}>
             <h2 style={{
-              color: '#b28545',
+              color: 'var(--primary-color, #800020)',
               fontSize: '1.3rem',
               fontWeight: 700,
               marginBottom: '0.5rem',
@@ -468,7 +403,7 @@ const DashboardStats = ({ apiUrl, getAuthHeaders }) => {
             {/* User Reports */}
             <div style={{ marginBottom: '2rem' }}>
               <h3 style={{
-                color: '#b28545',
+                color: 'var(--primary-color, #800020)',
                 fontSize: '1.1rem',
                 fontWeight: 600,
                 marginBottom: '1rem',
@@ -519,7 +454,7 @@ const DashboardStats = ({ apiUrl, getAuthHeaders }) => {
             {/* Today's Login Reports */}
             <div style={{ marginBottom: '2rem' }}>
               <h3 style={{
-                color: '#b28545',
+                color: 'var(--primary-color, #800020)',
                 fontSize: '1.1rem',
                 fontWeight: 600,
                 marginBottom: '1rem',
@@ -564,7 +499,7 @@ const DashboardStats = ({ apiUrl, getAuthHeaders }) => {
             {/* Event-Based Login Report (All Time) */}
             <div>
               <h3 style={{
-                color: '#b28545',
+                color: 'var(--primary-color, #800020)',
                 fontSize: '1.1rem',
                 fontWeight: 600,
                 marginBottom: '1rem',
@@ -611,13 +546,13 @@ const DashboardStats = ({ apiUrl, getAuthHeaders }) => {
                 textAlign: 'center',
                 marginTop: '2rem',
                 padding: '2rem',
-                background: 'rgba(178, 133, 69, 0.05)',
+                background: 'var(--hover-background, rgba(128, 0, 32, 0.05))',
                 borderRadius: '12px',
-                border: '1px solid rgba(178, 133, 69, 0.1)'
+                border: '1px solid rgba(128, 0, 32, 0.06)'
               }}>
                 <div className="admin-spinner"></div>
                 <p style={{
-                  color: '#b28545',
+                  color: 'var(--primary-color, #800020)',
                   marginTop: '1rem',
                   fontWeight: 600,
                   fontSize: '0.95rem'

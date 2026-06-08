@@ -416,14 +416,14 @@ const UserManagement = ({ apiUrl, getAuthHeaders }) => {
                   <tbody>
                     {currentUsers.length === 0 ? (
                       <tr>
-                        <td colSpan="6" style={{ textAlign: 'center', padding: '2rem', color: '#8b6f47' }}>
+                        <td colSpan="6" style={{ textAlign: 'center', padding: '2rem', color: '#666' }}>
                           {searchQuery ? 'No users match your search' : 'No users found'}
                         </td>
                       </tr>
                     ) : (
                       currentUsers.map((user) => (
                         <tr key={user.itsNumber}>
-                          <td><span style={{ fontWeight: 600, color: '#8b6f47' }}>{user.itsNumber}</span></td>
+                          <td><span style={{ fontWeight: 600, color: '#666' }}>{user.itsNumber}</span></td>
                           <td>{user.name}</td>
                           <td>{user.phone}</td>
                           <td>

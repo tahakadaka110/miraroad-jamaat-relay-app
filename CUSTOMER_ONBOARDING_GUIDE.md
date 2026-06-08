@@ -82,9 +82,24 @@ service cloud.firestore {
     }
   }
 }
+
+
+
+
+
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
 ```
 
-### Step 1.4: Enable Firebase Authentication
+### Step 1.4: Enable Firebase Authentication - NOT USED
 ```bash
 # In Firebase Console:
 # 1. Navigate to Authentication

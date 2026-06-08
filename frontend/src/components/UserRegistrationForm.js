@@ -61,8 +61,8 @@ const UserRegistrationForm = () => {
     return (
         <div className="registration-container">
             <div className="registration-card">
-                <h1>Request Access</h1>
-                <p className="registration-subtitle">Relay Portal</p>
+                <h1>Request Portal Access</h1>
+                <p className="registration-subtitle">Fill in the form below to request access to the Jamaat Relay Portal</p>
 
                 {message && (
                     <div className={`message ${message.type === 'success' ? 'success' : 'error'}`}>
@@ -121,7 +121,7 @@ const UserRegistrationForm = () => {
                             value={formData.reason}
                             onChange={handleChange}
                             required
-                            placeholder="Please explain why you need access to the portal"
+                            placeholder="Please explain why you need access"
                             rows="4"
                             disabled={loading}
                         />

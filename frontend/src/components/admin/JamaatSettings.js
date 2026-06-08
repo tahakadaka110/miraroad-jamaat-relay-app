@@ -194,7 +194,7 @@ const JamaatSettings = ({ apiUrl, getAuthHeaders }) => {
                 width: '150px',
                 height: '150px',
                 objectFit: 'contain',
-                border: '2px solid rgba(178, 133, 69, 0.2)',
+                border: '2px solid var(--shadow-primary, rgba(128, 0, 32, 0.2))',
                 borderRadius: '8px',
                 padding: '10px',
                 background: '#fff'

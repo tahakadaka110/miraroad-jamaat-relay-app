@@ -239,7 +239,7 @@ const GroupManagement = ({ apiUrl, getAuthHeaders }) => {
                 <tbody>
                   {groups.length === 0 ? (
                     <tr>
-                      <td colSpan="4" style={{ textAlign: 'center', padding: '2rem', color: '#8b6f47' }}>
+                      <td colSpan="4" style={{ textAlign: 'center', padding: '2rem', color: '#666' }}>
                         No groups found
                       </td>
                     </tr>

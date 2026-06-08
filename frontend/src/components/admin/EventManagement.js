@@ -310,7 +310,7 @@ const EventManagement = ({ apiUrl, getAuthHeaders }) => {
                 <tbody>
                   {events.length === 0 ? (
                     <tr>
-                      <td colSpan="4" style={{ textAlign: 'center', padding: '2rem', color: '#8b6f47' }}>
+                      <td colSpan="4" style={{ textAlign: 'center', padding: '2rem', color: '#666' }}>
                         No events found
                       </td>
                     </tr>
@@ -415,7 +415,7 @@ const EventManagement = ({ apiUrl, getAuthHeaders }) => {
                   width: '100px',
                   height: '100px',
                   objectFit: 'contain',
-                  border: '2px solid rgba(178, 133, 69, 0.2)',
+                  border: '2px solid var(--shadow-primary, rgba(128, 0, 32, 0.2))',
                   borderRadius: '8px',
                   padding: '10px',
                   background: '#fff'
