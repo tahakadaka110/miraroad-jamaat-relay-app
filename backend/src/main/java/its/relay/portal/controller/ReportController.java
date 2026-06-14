@@ -234,7 +234,7 @@ public class ReportController {
 
         // Create header row
         Row headerRow = sheet.createRow(0);
-        String[] headers = {"ITS Number", "Name", "Enabled", "Groups", "Last Login Time", "Created At"};
+        String[] headers = {"ITS Number", "Name", "Mobile Number", "Enabled", "Groups", "Last Login Time", "Created At"};
 
         for (int i = 0; i < headers.length; i++) {
             Cell cell = headerRow.createCell(i);
@@ -263,38 +263,40 @@ public class ReportController {
 
             row.createCell(1).setCellValue(getString(user, "name"));
 
+            row.createCell(2).setCellValue(getString(user, "phone"));
+
             // Handle "enable" field which is stored as "Y" or "N" string
             String enableValue = getString(user, "enable");
-            row.createCell(2).setCellValue("Y".equals(enableValue) ? "Yes" : "No");
+            row.createCell(3).setCellValue("Y".equals(enableValue) ? "Yes" : "No");
 
             // Get groups as comma-separated string
             @SuppressWarnings("unchecked")
             List<String> groups = (List<String>) user.get("groups");
             String groupsStr = (groups != null && !groups.isEmpty()) ? String.join(", ", groups) : "No Groups";
-            row.createCell(3).setCellValue(groupsStr);
+            row.createCell(4).setCellValue(groupsStr);
 
             // Format dates - Handle both Firestore Timestamp and Java Date
             // Use "lastActivity" field (not "lastLoginTime")
             Object lastActivityObj = user.get("lastActivity");
             if (lastActivityObj instanceof Timestamp) {
                 Timestamp timestamp = (Timestamp) lastActivityObj;
-                row.createCell(4).setCellValue(dateFormat.format(timestamp.toDate()));
+                row.createCell(5).setCellValue(dateFormat.format(timestamp.toDate()));
             } else if (lastActivityObj instanceof Date) {
-                row.createCell(4).setCellValue(dateFormat.format((Date) lastActivityObj));
+                row.createCell(5).setCellValue(dateFormat.format((Date) lastActivityObj));
             } else {
                 // Leave blank if no value
-                row.createCell(4).setCellValue("");
+                row.createCell(5).setCellValue("");
             }
 
             Object createdAtObj = user.get("createdAt");
             if (createdAtObj instanceof Timestamp) {
                 Timestamp timestamp = (Timestamp) createdAtObj;
-                row.createCell(5).setCellValue(dateFormat.format(timestamp.toDate()));
+                row.createCell(6).setCellValue(dateFormat.format(timestamp.toDate()));
             } else if (createdAtObj instanceof Date) {
-                row.createCell(5).setCellValue(dateFormat.format((Date) createdAtObj));
+                row.createCell(6).setCellValue(dateFormat.format((Date) createdAtObj));
             } else {
                 // Leave blank if no value
-                row.createCell(5).setCellValue("");
+                row.createCell(6).setCellValue("");
             }
         }
 
@@ -330,7 +332,7 @@ public class ReportController {
 
         // Create header row
         Row headerRow = sheet.createRow(0);
-        String[] headers = {"Event ID", "ITS Number", "User Name", "Login Time"};
+        String[] headers = {"Event ID", "ITS Number", "User Name", "Mobile Number", "Login Time"};
 
         for (int i = 0; i < headers.length; i++) {
             Cell cell = headerRow.createCell(i);
@@ -350,15 +352,16 @@ public class ReportController {
             row.createCell(0).setCellValue(getString(login, "eventId"));
             row.createCell(1).setCellValue(getString(login, "itsNumber"));
             row.createCell(2).setCellValue(getString(login, "userName"));
+            row.createCell(3).setCellValue(getString(login, "phone"));
 
             Object loginTimeObj = login.get("loginTime");
             if (loginTimeObj instanceof Timestamp) {
                 Timestamp timestamp = (Timestamp) loginTimeObj;
-                row.createCell(3).setCellValue(dateFormat.format(timestamp.toDate()));
+                row.createCell(4).setCellValue(dateFormat.format(timestamp.toDate()));
             } else if (loginTimeObj instanceof Date) {
-                row.createCell(3).setCellValue(dateFormat.format((Date) loginTimeObj));
+                row.createCell(4).setCellValue(dateFormat.format((Date) loginTimeObj));
             } else {
-                row.createCell(3).setCellValue("-");
+                row.createCell(4).setCellValue("-");
             }
         }
 
@@ -379,10 +382,11 @@ public class ReportController {
     private String getString(Map<String, Object> map, String key) {
         Object value = map.get(key);
         if (value == null) {
-            return null;
+            return "";
         }
         // Handle both String and Number types
-        return value.toString().trim();
+        String strValue = value.toString().trim();
+        return strValue.isEmpty() ? "" : strValue;
     }
 
     private boolean getBoolean(Map<String, Object> map, String key) {

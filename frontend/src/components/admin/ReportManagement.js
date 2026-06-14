@@ -194,7 +194,7 @@ const ReportManagement = ({ apiUrl, getAuthHeaders }) => {
           marginTop: '1rem',
           fontStyle: 'italic'
         }}>
-          User reports include ITS Number, Name, Status, Groups, and Login History
+          User reports include ITS Number, Name, Mobile Number, Status, Groups, and Login History
         </p>
       </div>
 
@@ -262,7 +262,7 @@ const ReportManagement = ({ apiUrl, getAuthHeaders }) => {
           marginTop: '1rem',
           fontStyle: 'italic'
         }}>
-          Event report includes Event ID, User Details, and Login Time
+          Event report includes Event ID, User Details, Mobile Number, and Login Time
         </p>
       </div>
 

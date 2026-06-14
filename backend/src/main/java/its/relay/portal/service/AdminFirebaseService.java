@@ -682,7 +682,8 @@ public class AdminFirebaseService {
                     .get();
 
             DocumentSnapshot userDoc = future.get();
-            String userName = userDoc.exists() ? userDoc.getString("name") : "Unknown";
+            String userName = userDoc.exists() && userDoc.getString("name") != null ? userDoc.getString("name") : "Unknown";
+            String userPhone = userDoc.exists() && userDoc.getString("phone") != null ? userDoc.getString("phone") : "";
 
             // Get today's date string (YYYY-MM-DD format)
             java.util.Calendar cal = java.util.Calendar.getInstance();
@@ -700,6 +701,7 @@ public class AdminFirebaseService {
             loginData.put("eventId", eventId);
             loginData.put("itsNumber", itsNumber);
             loginData.put("userName", userName);
+            loginData.put("phone", userPhone);
             loginData.put("loginTime", new Date());
             loginData.put("date", dateStr);
 
